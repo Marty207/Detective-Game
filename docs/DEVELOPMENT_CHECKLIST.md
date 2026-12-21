@@ -13,12 +13,14 @@
 - [x] Automated movement test (`tests/test_player_movement.gd`)
 - [ ] Push to GitHub (needs a repository from you)
 
-## Phase 2 — Driving
-- [ ] Basic vehicle (VehicleBody3D placeholder)
-- [ ] Driving physics: acceleration, braking, steering, reverse
-- [ ] Enter / exit vehicle (F)
-- [ ] Driving camera
-- [ ] Small test road network
+## Phase 2 — Driving ✅
+- [x] Basic vehicle (VehicleBody3D placeholder, `scenes/vehicles/detective_car.tscn`)
+- [x] Driving physics: acceleration, braking, steering, reverse, handbrake, top speed (~80 km/h)
+- [x] Enter / exit vehicle (F), detective hidden while driving, steps out beside the car
+- [x] Chase driving camera (follows smoothly behind the car)
+- [x] Small test road network (loop, cross street, four blocks: `scenes/city/test_driving_area.tscn`)
+- [x] Automated driving test (`tests/test_driving.gd`, 21 checks)
+- [ ] Later polish: headlights, brake lights, turn signals, first-person driving camera, vehicle sounds, collision damage
 
 ## Phase 3 — City
 - [ ] Small Miami-inspired neighbourhood

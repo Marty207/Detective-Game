@@ -12,7 +12,7 @@ config_version=5
 
 config/name="AI Detective"
 config/description="Single-player third-person detective game set in a Miami-inspired city."
-run/main_scene="res://scenes/city/test_environment.tscn"
+run/main_scene="res://scenes/city/test_driving_area.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.svg"
 

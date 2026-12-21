@@ -24,13 +24,18 @@ extends CharacterBody3D
 @export_range(-89.0, 0.0) var min_pitch_degrees: float = -70.0
 @export_range(0.0, 89.0) var max_pitch_degrees: float = 25.0
 
+const VEHICLE_ENTER_DISTANCE := 3.5  ## how close (metres) the detective must be to get in a car
+
 var is_running: bool = false
+## The car the detective is driving, or null when on foot.
+var current_vehicle: VehicleController = null
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 @onready var _visual: Node3D = $Visual
 @onready var _camera_pivot: Node3D = $CameraPivot
 @onready var _spring_arm: SpringArm3D = $CameraPivot/SpringArm3D
+@onready var _camera: Camera3D = $CameraPivot/SpringArm3D/Camera3D
 
 
 func _ready() -> void:
@@ -39,8 +44,16 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("vehicle_enter_exit") and not event.is_echo():
+		if current_vehicle:
+			_exit_vehicle()
+		else:
+			_try_enter_vehicle()
+		return
+
+	# Mouse-look is paused while driving: the car's own camera follows the car.
 	var motion := event as InputEventMouseMotion
-	if motion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if motion and current_vehicle == null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_camera_pivot.rotate_y(-motion.relative.x * mouse_sensitivity)
 
 		var y_sign := 1.0 if invert_y else -1.0
@@ -48,7 +61,51 @@ func _unhandled_input(event: InputEvent) -> void:
 		_spring_arm.rotation.x = clampf(pitch, deg_to_rad(min_pitch_degrees), deg_to_rad(max_pitch_degrees))
 
 
+func _try_enter_vehicle() -> void:
+	# Pick the closest car in the "vehicles" group that is within reach.
+	var closest: VehicleController = null
+	var closest_distance := VEHICLE_ENTER_DISTANCE
+	for node in get_tree().get_nodes_in_group("vehicles"):
+		var vehicle := node as VehicleController
+		if vehicle == null:
+			continue
+		var distance := global_position.distance_to(vehicle.global_position)
+		if distance < closest_distance:
+			closest = vehicle
+			closest_distance = distance
+
+	if closest == null:
+		return
+
+	current_vehicle = closest
+	current_vehicle.set_occupied(true)
+	# Hide the detective and remove them from physics. The car drives instead.
+	visible = false
+	collision_layer = 0
+	velocity = Vector3.ZERO
+
+
+func _exit_vehicle() -> void:
+	var vehicle := current_vehicle
+	current_vehicle = null
+	vehicle.set_occupied(false)
+
+	# Step out on the car's side (its local +X), a little above the ground so physics can settle us.
+	global_position = vehicle.global_position + vehicle.global_transform.basis.x * 1.8 + Vector3.UP * 0.2
+	velocity = Vector3.ZERO
+	visible = true
+	collision_layer = 2
+	_camera.make_current()
+
+
+func is_driving() -> bool:
+	return current_vehicle != null
+
+
 func _physics_process(delta: float) -> void:
+	if is_driving():
+		return
+
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	elif Input.is_action_just_pressed("jump"):
