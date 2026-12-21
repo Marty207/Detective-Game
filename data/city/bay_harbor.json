@@ -1,0 +1,146 @@
+{
+  "name": "Bay Harbor",
+  "seed": 1979,
+  "meters_per_pixel": 2.5,
+  "origin_px": [520, 350],
+  "map_size_px": [1024, 682],
+
+  "road_types": {
+    "highway":   { "width": 26.0, "sidewalk": 0.0, "lanes_per_side": 3, "speed_limit_kmh": 110 },
+    "boulevard": { "width": 15.0, "sidewalk": 3.0, "lanes_per_side": 2, "speed_limit_kmh": 60 },
+    "street":    { "width": 9.0,  "sidewalk": 2.5, "lanes_per_side": 1, "speed_limit_kmh": 40 }
+  },
+
+  "styles": {
+    "downtown":      { "height": [30, 140], "width": [22, 36], "depth": [20, 34], "setback": 3, "gap": 4, "glass": 0.85, "height_bias": 1.8, "palms": false,
+                       "colors": ["#5f7f96", "#8aa6b8", "#b9c4cc", "#3f5a6b", "#c9b79c", "#6e8f8a", "#d8dde0", "#7a8e9e"] },
+    "biscayne":      { "height": [10, 45], "width": [16, 28], "depth": [14, 26], "setback": 3, "gap": 3, "glass": 0.35, "height_bias": 1.6, "palms": true,
+                       "colors": ["#f4c7c3", "#bfe3dc", "#f6e3b4", "#d9c8ec", "#ffffff", "#f2b8a2"] },
+    "industrial":    { "height": [8, 16], "width": [30, 60], "depth": [24, 45], "setback": 6, "gap": 8, "glass": 0.05, "height_bias": 1.0, "palms": false,
+                       "colors": ["#9a9a92", "#b5aa98", "#8c8f94", "#c2b8a3", "#7d7466"] },
+    "little_havana": { "height": [6, 14], "width": [12, 20], "depth": [12, 20], "setback": 2, "gap": 2, "glass": 0.15, "height_bias": 1.2, "palms": true,
+                       "colors": ["#f6d06f", "#ef8a62", "#48c2c5", "#f7a8b8", "#9ed36a", "#f2e2c4"] },
+    "residential":   { "height": [4, 8], "width": [11, 16], "depth": [11, 15], "setback": 6, "gap": 6, "glass": 0.1, "height_bias": 1.0, "palms": true,
+                       "colors": ["#f5efe0", "#f2d4c4", "#cfe6e0", "#e8e0f0", "#fbeec1", "#ffffff"] },
+    "villas":        { "height": [5, 9], "width": [16, 24], "depth": [14, 22], "setback": 8, "gap": 10, "glass": 0.3, "height_bias": 1.0, "palms": true,
+                       "colors": ["#ffffff", "#f7f1e3", "#efe6d6", "#e6f0ee"] },
+    "beachfront":    { "height": [12, 55], "width": [18, 30], "depth": [16, 26], "setback": 4, "gap": 5, "glass": 0.45, "height_bias": 1.5, "palms": true,
+                       "colors": ["#f7b9c4", "#b8e6d8", "#f9d9a8", "#cdb8ea", "#ffffff", "#a8dcef"] },
+    "marina":        { "height": [4, 10], "width": [12, 22], "depth": [10, 18], "setback": 4, "gap": 6, "glass": 0.25, "height_bias": 1.0, "palms": true,
+                       "colors": ["#ffffff", "#e9f1f4", "#dfe9e1", "#f3e9d9"] }
+  },
+
+  "land": [
+    { "name": "West Mainland", "type": "grass", "points": [
+      [255,140],[300,118],[338,62],[380,44],[412,58],[422,110],[426,170],[430,232],[428,300],[412,332],
+      [416,400],[406,460],[372,490],[322,502],[272,526],[212,560],[150,576],[100,562],[72,516],[68,460],
+      [88,400],[118,330],[168,262],[214,200] ] },
+    { "name": "Industrial Port", "type": "concrete", "points": [
+      [432,64],[646,56],[652,160],[600,168],[436,166] ] },
+    { "name": "Downtown and Biscayne", "type": "urban", "points": [
+      [446,182],[650,180],[662,226],[646,292],[614,334],[606,400],[609,450],[590,476],[530,496],[452,490],
+      [432,462],[434,400],[440,340],[444,260] ] },
+    { "name": "Bay Harbor Isles", "type": "grass", "points": [
+      [670,336],[736,320],[776,346],[790,410],[764,452],[704,446],[668,410],[660,372] ] },
+    { "name": "Beachfront", "type": "grass", "points": [
+      [712,176],[772,152],[830,146],[848,120],[852,200],[855,330],[845,420],[812,372],[790,330],[756,300],
+      [716,262],[704,216] ] },
+    { "name": "North Isle", "type": "grass", "points": [
+      [706,30],[788,16],[828,44],[822,108],[762,130],[706,120] ] },
+    { "name": "East Beach", "type": "sand", "points": [
+      [848,120],[858,42],[880,16],[898,40],[894,140],[882,260],[874,380],[868,426],[852,520],[812,600],
+      [756,656],[734,650],[780,586],[822,506],[845,420],[855,330],[852,200] ] },
+    { "name": "Marina", "type": "grass", "points": [
+      [466,586],[520,526],[600,506],[690,520],[760,496],[826,428],[845,420],[822,506],[780,586],[734,650],
+      [660,650],[560,622] ] },
+    { "name": "Key Spit", "type": "sand", "points": [
+      [872,416],[910,420],[940,438],[922,456],[878,442] ] }
+  ],
+
+  "districts": [
+    { "name": "Downtown", "style": "downtown", "grid": 60, "angle": 0, "label": [562, 262], "points": [
+      [446,184],[650,182],[660,226],[646,290],[620,326],[446,326] ] },
+    { "name": "Biscayne", "style": "biscayne", "grid": 60, "angle": 0, "label": [555, 413], "points": [
+      [440,330],[616,330],[606,400],[609,450],[590,476],[530,496],[452,490],[432,462],[434,400] ] },
+    { "name": "Industrial District", "style": "industrial", "grid": 90, "angle": 0, "label": [512, 124], "points": [
+      [432,64],[646,56],[652,160],[600,168],[436,166] ] },
+    { "name": "Little Havana", "style": "little_havana", "grid": 55, "angle": 0, "label": [370, 240], "points": [
+      [262,150],[300,118],[338,62],[380,44],[412,58],[422,110],[426,170],[430,232],[428,300],[414,320],
+      [240,316],[236,250] ] },
+    { "name": "Residential", "style": "residential", "grid": 60, "angle": 0, "label": [318, 410], "points": [
+      [118,330],[236,322],[414,326],[416,400],[406,460],[372,490],[322,502],[272,526],[212,560],[150,576],
+      [100,562],[72,516],[68,460],[88,400] ] },
+    { "name": "Bay Harbor Isles", "style": "villas", "grid": 50, "angle": 0, "label": [735, 413], "points": [
+      [670,336],[736,320],[776,346],[790,410],[764,452],[704,446],[668,410],[660,372] ] },
+    { "name": "Beachfront", "style": "beachfront", "grid": 50, "angle": 0, "label": [805, 263], "points": [
+      [712,176],[772,152],[830,146],[848,120],[852,200],[855,330],[845,420],[812,372],[790,330],[756,300],
+      [716,262],[704,216] ] },
+    { "name": "North Isle", "style": "villas", "grid": 55, "angle": 0, "label": [765, 70], "points": [
+      [706,30],[788,16],[828,44],[822,108],[762,130],[706,120] ] },
+    { "name": "Marina", "style": "marina", "grid": 55, "angle": 0, "label": [697, 562], "points": [
+      [466,586],[520,526],[600,506],[690,520],[760,496],[826,428],[845,420],[822,506],[780,586],[734,650],
+      [660,650],[560,622] ] }
+  ],
+
+  "roads": [
+    { "name": "I-95", "type": "highway", "points": [
+      [336,-30],[330,0],[318,40],[300,100],[280,160],[258,220],[235,280],[205,350],[170,420],[130,490],
+      [95,560],[70,620],[50,700] ] },
+    { "name": "North Loop Boulevard", "type": "boulevard", "points": [
+      [258,212],[300,176],[360,160],[440,172],[520,178],[600,198],[652,214] ] },
+    { "name": "Bay Causeway", "type": "boulevard", "points": [
+      [652,214],[700,204],[760,186],[812,162],[846,150] ] },
+    { "name": "Central Boulevard", "type": "boulevard", "points": [
+      [230,300],[300,326],[380,330],[470,322],[560,328],[620,340],[700,368],[780,388],[836,392] ] },
+    { "name": "A1A Ocean Drive", "type": "boulevard", "points": [
+      [850,128],[846,200],[840,300],[836,392],[830,440],[812,490],[776,548],[720,592],[640,602],[560,598],
+      [520,590] ] },
+    { "name": "Downtown Avenue", "type": "boulevard", "points": [
+      [505,70],[502,120],[500,178],[496,250],[494,322],[492,400],[490,494],[500,540],[520,590] ] },
+    { "name": "Port Road", "type": "boulevard", "points": [
+      [400,112],[505,110],[640,104] ] },
+    { "name": "Residential Boulevard", "type": "boulevard", "points": [
+      [172,432],[240,436],[330,440],[416,440],[470,446],[560,440] ] },
+    { "name": "Little Havana Avenue", "type": "street", "points": [
+      [356,160],[350,250],[346,328],[336,440],[320,500] ] },
+    { "name": "Isles Drive", "type": "street", "points": [
+      [700,368],[716,408],[748,430],[778,404],[760,350],[720,336],[700,368] ] },
+    { "name": "North Isle Bridge", "type": "street", "points": [
+      [850,128],[830,104],[790,82],[740,72] ] },
+    { "name": "Marina Drive", "type": "street", "points": [
+      [600,560],[690,548],[760,520] ] }
+  ],
+
+  "landmarks": [
+    { "type": "police_department", "name": "Bay Harbor Police Department", "at": [522, 350], "size": [46, 14, 30] },
+    { "type": "parking_lot", "name": "Police Parking", "at": [522, 336], "size": [72, 0, 20] },
+    { "type": "hospital", "name": "Bay Harbor General Hospital", "at": [318, 372], "size": [40, 22, 32] },
+    { "type": "crane", "at": [470, 72] },
+    { "type": "crane", "at": [540, 70] },
+    { "type": "crane", "at": [600, 70] },
+    { "type": "containers", "rect": [440, 126, 52, 32] },
+    { "type": "containers", "rect": [512, 126, 120, 32] },
+    { "type": "pier", "from": [560, 520], "to": [555, 498], "width": 4 },
+    { "type": "pier", "from": [600, 510], "to": [600, 486], "width": 4 },
+    { "type": "pier", "from": [640, 514], "to": [645, 490], "width": 4 },
+    { "type": "pier", "from": [680, 520], "to": [690, 496], "width": 4 },
+    { "type": "pier", "from": [452, 488], "to": [440, 506], "width": 4 },
+    { "type": "boats", "at": [600, 494], "radius": 45, "count": 18 },
+    { "type": "boats", "at": [665, 498], "radius": 40, "count": 14 },
+    { "type": "boats", "at": [910, 330], "radius": 150, "count": 6 }
+  ],
+
+  "reserved": [
+    [502, 330, 40, 30],
+    [302, 360, 32, 26],
+    [440, 126, 52, 32],
+    [512, 126, 120, 32],
+    [456, 62, 160, 20]
+  ],
+
+  "spawn": {
+    "player": [516, 338],
+    "car": [522, 336],
+    "car_yaw_degrees": 180
+  }
+}

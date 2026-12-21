@@ -34,21 +34,23 @@ with real consequences.
 | Space | Jump |
 | F | Get in the nearest car (within ~3.5 m) / get out |
 | Esc | Release the mouse cursor (click the game to recapture) |
+| M | Open / close the city map |
 | F3 | Toggle debug overlay (FPS, memory, speed) |
 
 **While driving:** W accelerate, S brake then reverse, A / D steer, Space handbrake.
 
-`E`, `Tab` and `M` are already defined in the Input Map (interact, notebook, map)
-but do nothing yet.
+`E` and `Tab` are already defined in the Input Map (interact, notebook) but do nothing yet.
 
-The main scene is now the driving test area (`scenes/city/test_driving_area.tscn`).
-The walking-only test level is still available at `scenes/city/test_environment.tscn`.
+The main scene is **Bay Harbor** (`scenes/city/bay_harbor.tscn`), a Dexter-inspired Miami city.
+You start at the police department with the car parked beside you. The older test levels
+(`test_driving_area.tscn`, `test_environment.tscn`) are still there for quick experiments.
 
 ### Running the automated tests
 
 ```bash
 godot --headless -s tests/test_player_movement.gd
 godot --headless -s tests/test_driving.gd
+godot --headless -s tests/test_city.gd
 ```
 
 Exit code `0` means all checks passed.
@@ -91,6 +93,16 @@ docs/          Development checklist and notes
   4 npc, 5 interactables. The camera only collides with layer 1.
 - **Input actions, not keys.** Code asks for `"run"`, not `Shift`. That makes customizable
   controls possible later without touching gameplay code.
+- **The city is generated from data.** `data/city/bay_harbor.json` describes the land, districts,
+  roads (I-95, A1A, causeways…) and landmarks in map pixels. `city_builder.gd` turns that into roads,
+  sidewalks, bridges, buildings and palms when the scene starts (~1.3 s). Change the JSON, not the code,
+  to reshape the city.
+- **City performance (8 GB MacBook Air).** Geometry is merged per 400 m tile, buildings and palms are
+  `MultiMesh` (thousands of copies in one draw call), and palms fade out past 450 m. Result: ~60 draw
+  calls and ~105 MB at 60 FPS.
+- **Colours are sRGB.** Vertex and instance colours are marked as sRGB (`vertex_color_is_srgb`, and a
+  `pow(…, 2.2)` in the building shader); otherwise Godot treats them as linear light and they look
+  washed out.
 - **Placeholder geometry.** `PlaceholderBlock` (`scripts/city/placeholder_block.gd`) is a coloured box
   with matching collision, editable live in the editor, until Blender models replace it.
 

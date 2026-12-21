@@ -23,10 +23,12 @@
 - [ ] Later polish: headlights, brake lights, turn signals, first-person driving camera, vehicle sounds, collision damage
 
 ## Phase 3 — City
-- [ ] Small Miami-inspired neighbourhood
-- [ ] Roads and sidewalks
-- [ ] Intersections and traffic lights
-- [ ] Short highway
+- [x] Miami-inspired city (Bay Harbor, 8 districts, generated from `data/city/bay_harbor.json`)
+- [x] Roads, sidewalks, bridges and causeways
+- [x] Highway (I-95) and A1A beach road
+- [x] City map (M)
+- [x] Automated test: `tests/test_city.gd`
+- [ ] Traffic lights at intersections
 - [ ] Civilian traffic
 - [ ] Pedestrians
 
