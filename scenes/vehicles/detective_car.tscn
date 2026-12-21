@@ -122,4 +122,5 @@ mesh = SubResource("Mesh_tire")
 [node name="CameraRig" type="Node3D" parent="."]
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig"]
+near = 0.1
 fov = 65.0
