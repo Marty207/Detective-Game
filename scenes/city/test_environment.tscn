@@ -1,0 +1,227 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/city/test_environment.gd" id="1_level"]
+[ext_resource type="Script" path="res://scripts/city/placeholder_block.gd" id="2_block"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/debug_overlay.tscn" id="4_debug"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat_day"]
+sky_top_color = Color(0.25, 0.52, 0.85, 1)
+sky_horizon_color = Color(0.86, 0.82, 0.76, 1)
+ground_bottom_color = Color(0.3, 0.34, 0.4, 1)
+ground_horizon_color = Color(0.86, 0.82, 0.76, 1)
+
+[sub_resource type="Sky" id="Sky_day"]
+sky_material = SubResource("SkyMat_day")
+
+[sub_resource type="Environment" id="Env_day"]
+background_mode = 2
+sky = SubResource("Sky_day")
+ambient_light_source = 3
+tonemap_mode = 2
+
+[node name="TestEnvironment" type="Node3D"]
+script = ExtResource("1_level")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_day")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, 0.4096, -0.2868, 0, 0.5736, 0.8192, 0.5, -0.7094, 0.4967, 0, 20, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+script = ExtResource("2_block")
+size = Vector3(120, 1, 120)
+color = Color(0.62, 0.66, 0.5, 1)
+
+[node name="Street" type="Node3D" parent="."]
+
+[node name="Road" type="StaticBody3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("2_block")
+size = Vector3(8, 0.02, 120)
+color = Color(0.2, 0.2, 0.22, 1)
+
+[node name="SidewalkEast" type="StaticBody3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 0)
+script = ExtResource("2_block")
+size = Vector3(3, 0.03, 120)
+color = Color(0.6, 0.59, 0.56, 1)
+
+[node name="SidewalkWest" type="StaticBody3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 0)
+script = ExtResource("2_block")
+size = Vector3(3, 0.03, 120)
+color = Color(0.6, 0.59, 0.56, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="PinkHotel" type="StaticBody3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -10)
+script = ExtResource("2_block")
+size = Vector3(10, 12, 14)
+color = Color(0.96, 0.72, 0.78, 1)
+
+[node name="TealApartments" type="StaticBody3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -12)
+script = ExtResource("2_block")
+size = Vector3(10, 8, 12)
+color = Color(0.55, 0.85, 0.8, 1)
+
+[node name="YellowShop" type="StaticBody3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 8)
+script = ExtResource("2_block")
+size = Vector3(8, 5, 10)
+color = Color(0.98, 0.88, 0.6, 1)
+
+[node name="LavenderOffice" type="StaticBody3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 12)
+script = ExtResource("2_block")
+size = Vector3(10, 18, 10)
+color = Color(0.78, 0.72, 0.92, 1)
+
+[node name="WhiteTower" type="StaticBody3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -35)
+script = ExtResource("2_block")
+size = Vector3(12, 40, 12)
+color = Color(0.92, 0.92, 0.9, 1)
+
+[node name="Palms" type="Node3D" parent="."]
+
+[node name="PalmTrunk1" type="StaticBody3D" parent="Palms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -25)
+script = ExtResource("2_block")
+size = Vector3(0.35, 6, 0.35)
+color = Color(0.55, 0.42, 0.3, 1)
+
+[node name="PalmTop1" type="StaticBody3D" parent="Palms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 6, -25)
+script = ExtResource("2_block")
+size = Vector3(3, 0.4, 3)
+color = Color(0.25, 0.55, 0.3, 1)
+
+[node name="PalmTrunk2" type="StaticBody3D" parent="Palms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -5)
+script = ExtResource("2_block")
+size = Vector3(0.35, 6, 0.35)
+color = Color(0.55, 0.42, 0.3, 1)
+
+[node name="PalmTop2" type="StaticBody3D" parent="Palms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 6, -5)
+script = ExtResource("2_block")
+size = Vector3(3, 0.4, 3)
+color = Color(0.25, 0.55, 0.3, 1)
+
+[node name="PalmTrunk3" type="StaticBody3D" parent="Palms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 15)
+script = ExtResource("2_block")
+size = Vector3(0.35, 6, 0.35)
+color = Color(0.55, 0.42, 0.3, 1)
+
+[node name="PalmTop3" type="StaticBody3D" parent="Palms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 6, 15)
+script = ExtResource("2_block")
+size = Vector3(3, 0.4, 3)
+color = Color(0.25, 0.55, 0.3, 1)
+
+[node name="PalmTrunk4" type="StaticBody3D" parent="Palms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -25)
+script = ExtResource("2_block")
+size = Vector3(0.35, 6, 0.35)
+color = Color(0.55, 0.42, 0.3, 1)
+
+[node name="PalmTop4" type="StaticBody3D" parent="Palms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 6, -25)
+script = ExtResource("2_block")
+size = Vector3(3, 0.4, 3)
+color = Color(0.25, 0.55, 0.3, 1)
+
+[node name="PalmTrunk5" type="StaticBody3D" parent="Palms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -5)
+script = ExtResource("2_block")
+size = Vector3(0.35, 6, 0.35)
+color = Color(0.55, 0.42, 0.3, 1)
+
+[node name="PalmTop5" type="StaticBody3D" parent="Palms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 6, -5)
+script = ExtResource("2_block")
+size = Vector3(3, 0.4, 3)
+color = Color(0.25, 0.55, 0.3, 1)
+
+[node name="PalmTrunk6" type="StaticBody3D" parent="Palms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 15)
+script = ExtResource("2_block")
+size = Vector3(0.35, 6, 0.35)
+color = Color(0.55, 0.42, 0.3, 1)
+
+[node name="PalmTop6" type="StaticBody3D" parent="Palms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 6, 15)
+script = ExtResource("2_block")
+size = Vector3(3, 0.4, 3)
+color = Color(0.25, 0.55, 0.3, 1)
+
+[node name="MovementTests" type="Node3D" parent="."]
+
+[node name="Ramp" type="StaticBody3D" parent="MovementTests"]
+transform = Transform3D(1, 0, 0, 0, 0.9659, -0.2588, 0, 0.2588, 0.9659, -10, 0, 32)
+script = ExtResource("2_block")
+size = Vector3(4, 0.3, 10)
+color = Color(0.85, 0.55, 0.4, 1)
+
+[node name="RampPlatform" type="StaticBody3D" parent="MovementTests"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 25.25)
+script = ExtResource("2_block")
+size = Vector3(4, 1.58, 4)
+color = Color(0.85, 0.55, 0.4, 1)
+
+[node name="JumpBoxLow" type="StaticBody3D" parent="MovementTests"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 28)
+script = ExtResource("2_block")
+size = Vector3(2, 0.5, 2)
+color = Color(0.4, 0.6, 0.85, 1)
+
+[node name="JumpBoxHigh" type="StaticBody3D" parent="MovementTests"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 28)
+script = ExtResource("2_block")
+size = Vector3(2, 0.9, 2)
+color = Color(0.4, 0.6, 0.85, 1)
+
+[node name="Pillar1" type="StaticBody3D" parent="MovementTests"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 34)
+script = ExtResource("2_block")
+size = Vector3(0.6, 4, 0.6)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Pillar2" type="StaticBody3D" parent="MovementTests"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 34)
+script = ExtResource("2_block")
+size = Vector3(0.6, 4, 0.6)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="Pillar3" type="StaticBody3D" parent="MovementTests"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 34)
+script = ExtResource("2_block")
+size = Vector3(0.6, 4, 0.6)
+color = Color(0.9, 0.9, 0.88, 1)
+
+[node name="CorridorWallA" type="StaticBody3D" parent="MovementTests"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 33)
+script = ExtResource("2_block")
+size = Vector3(0.5, 3, 14)
+color = Color(0.96, 0.8, 0.65, 1)
+
+[node name="CorridorWallB" type="StaticBody3D" parent="MovementTests"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 33)
+script = ExtResource("2_block")
+size = Vector3(0.5, 3, 14)
+color = Color(0.96, 0.8, 0.65, 1)
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.1, 5)
+
+[node name="DebugOverlay" parent="." instance=ExtResource("4_debug")]
+player_path = NodePath("../Player")

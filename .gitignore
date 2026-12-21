@@ -1,0 +1,40 @@
+# --- Godot 4 ---
+# Editor cache / imported asset cache. Godot regenerates this folder.
+.godot/
+# Export output
+/build/
+/export/
+*.translation
+export_credentials.cfg
+# Mono/C# (not used, but harmless)
+.mono/
+data_*/
+mono_crash.*.json
+
+# --- Python backend ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# --- Secrets: NEVER commit API keys ---
+.env
+.env.*
+!.env.example
+backend/.env
+
+# --- Local databases / saves ---
+*.sqlite
+*.sqlite3
+*.db
+
+# --- Blender backups ---
+*.blend1
+*.blend2
+
+# --- OS / editor clutter ---
+.DS_Store
+Thumbs.db
+.vscode/
