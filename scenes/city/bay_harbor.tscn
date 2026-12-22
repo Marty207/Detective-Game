@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/city/city_level.gd" id="1_level"]
 [ext_resource type="Script" path="res://scripts/city/city_builder.gd" id="2_city"]
@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/debug_overlay.tscn" id="5_debug"]
 [ext_resource type="PackedScene" path="res://scenes/ui/city_map.tscn" id="6_map"]
 [ext_resource type="Script" path="res://scripts/traffic/highway_traffic.gd" id="7_traffic"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="8_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/case_computer.tscn" id="9_computer"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat_miami"]
 sky_top_color = Color(0.2, 0.45, 0.8, 1)
@@ -61,3 +63,10 @@ layer = 20
 [node name="CityMap" parent="MapLayer" instance=ExtResource("6_map")]
 player_path = NodePath("../../Player")
 city_path = NodePath("../../City")
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+
+[node name="HUD" parent="UILayer" instance=ExtResource("8_hud")]
+player_path = NodePath("../../Player")
+
+[node name="CaseComputer" parent="UILayer" instance=ExtResource("9_computer")]

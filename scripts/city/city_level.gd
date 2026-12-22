@@ -1,6 +1,7 @@
 extends Node3D
-## Level script for the city: places the detective and car at the police
-## department after the city is built, and rescues them if they end up in the water.
+## Level script for the city: places the detective in their office at Miami Metro PD
+## and the car in the station parking lot after the city is built, and rescues them
+## if they end up in the water.
 
 const RESPAWN_HEIGHT := -3.0
 
@@ -32,6 +33,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _respawn_player() -> void:
 	_player.global_position = _city.player_spawn
+	_player.set_look_yaw(_city.player_spawn_yaw)
 	_player.velocity = Vector3.ZERO
 
 
@@ -39,3 +41,4 @@ func _respawn_car() -> void:
 	_car.global_transform = _city.car_spawn
 	_car.linear_velocity = Vector3.ZERO
 	_car.angular_velocity = Vector3.ZERO
+	_car.repair()

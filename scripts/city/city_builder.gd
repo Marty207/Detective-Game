@@ -48,6 +48,7 @@ const LAND_COLORS := {
 
 var layout: CityLayout
 var player_spawn: Vector3 = Vector3.ZERO
+var player_spawn_yaw: float = 0.0  ## radians; which way the detective faces at spawn
 var car_spawn: Transform3D = Transform3D.IDENTITY
 ## Every road including generated streets: { name, type, points, normals, dist, half, outer, ... }
 var roads: Array[Dictionary] = []
@@ -142,6 +143,11 @@ func build() -> void:
 	_commit()
 
 	player_spawn = _v3(layout.player_spawn, 0.6)
+	# A landmark scene (the police station) can provide its own spawn point.
+	var marker := get_tree().get_first_node_in_group("player_spawn") as Node3D if is_inside_tree() else null
+	if marker:
+		player_spawn = marker.global_position
+		player_spawn_yaw = marker.global_rotation.y
 	car_spawn = Transform3D(Basis(Vector3.UP, deg_to_rad(layout.car_yaw_degrees)), _v3(layout.car_spawn, 0.6))
 
 	stats["roads"] = roads.size()
@@ -1026,6 +1032,16 @@ func _build_police_department(landmark: Dictionary) -> void:
 	var at: Vector2 = landmark.at
 	var size := Vector3(landmark.size[0], landmark.size[1], landmark.size[2])
 	var base := _v3(at, 0.0)
+	# A hand-made (or generated) scene with a real interior replaces the plain box.
+	if landmark.has("scene"):
+		var scene := load(landmark.scene) as PackedScene
+		if scene:
+			var station := scene.instantiate() as Node3D
+			station.position = base
+			add_child(station)
+			_register_footprint(at, Vector2.RIGHT, size.x, size.z)
+			return
+		push_warning("Could not load %s, using a plain box" % landmark.scene)
 	var bucket := _bucket("ground", base)
 	_add_box(bucket, base, size, 0.0, Color(0.93, 0.92, 0.88))
 	_add_box(bucket, base + Vector3.UP * (size.y - 2.0), Vector3(size.x + 0.4, 1.2, size.z + 0.4), 0.0, Color(0.12, 0.25, 0.5))
@@ -1072,6 +1088,36 @@ func _build_parking_lot(landmark: Dictionary) -> void:
 		var p1 := Vector3(at.x + x + 0.06, MARKING_Y, at.y + hz - 5.5)
 		marking.add_quad(p0, p1, p1 + Vector3(0, 0, 5.0), p0 + Vector3(0, 0, 5.0), COLOR_WHITE)
 		x += 3.0
+	_park_police_cars(at, hx, hz, int(landmark.get("police_cars", 0)))
+
+
+## Parked cruisers in every other stall along the building side, leaving the middle
+## free as a walkway to the entrance.
+func _park_police_cars(at: Vector2, hx: float, hz: float, count: int) -> void:
+	if count <= 0:
+		return
+	var mesh := CarMesh.build(Color(0.95, 0.95, 0.95), true)
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(1.9, 1.6, CarMesh.LENGTH)
+	var stalls: Array[float] = []
+	var x := -hx + 3.5
+	while x <= hx - 3.5:
+		if absf(x) > 6.0:
+			stalls.append(x)
+		x += 6.0
+	for i in mini(count, stalls.size()):
+		var car := StaticBody3D.new()
+		car.name = "ParkedCruiser%d" % i
+		car.position = Vector3(at.x + stalls[i], ROAD_Y, at.y + hz - 3.0)
+		car.rotation.y = PI  # nose toward the building
+		var visual := MeshInstance3D.new()
+		visual.mesh = mesh
+		car.add_child(visual)
+		var collision := CollisionShape3D.new()
+		collision.shape = shape
+		collision.position.y = 0.8
+		car.add_child(collision)
+		add_child(car)
 
 
 func _build_crane(landmark: Dictionary) -> void:

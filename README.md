@@ -4,7 +4,7 @@ A single-player, third-person 3D detective game set in a fictional Miami-inspire
 Investigate AI-generated cases, interview suspects, collect evidence and make arrests
 with real consequences.
 
-**Current status:** Phase 2 (Driving) complete. See [`docs/DEVELOPMENT_CHECKLIST.md`](docs/DEVELOPMENT_CHECKLIST.md).
+**Current status:** Phase 4 (Police department) complete. See [`docs/DEVELOPMENT_CHECKLIST.md`](docs/DEVELOPMENT_CHECKLIST.md).
 
 ## Tech stack
 
@@ -32,6 +32,7 @@ with real consequences.
 | Mouse | Look around |
 | Shift | Run |
 | Space | Jump |
+| E | Use / talk to what's in front of you (prompt appears at the bottom) |
 | F | Get in the nearest car (within ~3.5 m) / get out |
 | Esc | Release the mouse cursor (click the game to recapture) |
 | M | Open / close the city map |
@@ -39,10 +40,11 @@ with real consequences.
 
 **While driving:** W accelerate, S brake then reverse, A / D steer, Space handbrake.
 
-`E` and `Tab` are already defined in the Input Map (interact, notebook) but do nothing yet.
+`Tab` (notebook) is defined in the Input Map but does nothing yet.
 
 The main scene is **Bay Harbor** (`scenes/city/bay_harbor.tscn`), a Dexter-inspired Miami city.
-You start at the police department with the car parked beside you. The older test levels
+You start in your office at **Miami Metro PD**. Press E at the desk to open the case computer and pick a
+case; your car is parked out front. The older test levels
 (`test_driving_area.tscn`, `test_environment.tscn`) are still there for quick experiments.
 
 ### Running the automated tests
@@ -51,7 +53,10 @@ You start at the police department with the car parked beside you. The older tes
 godot --headless -s tests/test_player_movement.gd
 godot --headless -s tests/test_driving.gd
 godot --headless -s tests/test_city.gd
+godot --headless -s tests/test_police_station.gd
 ```
+
+New `class_name` scripts need one `godot --headless --editor --quit` before the tests can find them.
 
 Exit code `0` means all checks passed.
 
@@ -62,10 +67,13 @@ scenes/        Godot scenes (.tscn) — what things are made of
   player/      Detective character
   city/        Test environment, future city districts; city/props for reusable pieces
   ui/          HUD, menus, debug overlay
-  vehicles/ police_department/ npc/   (later phases)
+  vehicles/    Detective car
+  police_department/   Miami Metro PD station (generated, see tools/)
+  npc/         Placeholder people
 scripts/       GDScript — how things behave
-  player/ city/ ui/
-  vehicles/ traffic/ pedestrians/ investigations/ dialogue/ save_system/   (later phases)
+  core/ player/ city/ ui/ vehicles/ traffic/ npc/ interaction/ investigations/ environment/
+  police_department/   dialogue/ save_system/ pedestrians/ (later phases)
+tools/         Python helpers that generate scenes
 assets/        models/ textures/ animations/ audio/  (only free, properly licensed assets)
 data/          cases/ suspects/ evidence/  (JSON case data)
 backend/       api/ services/ database/  (Python FastAPI, Phase 6)
@@ -114,6 +122,19 @@ docs/          Development checklist and notes
 - **Colours are sRGB.** Vertex and instance colours are marked as sRGB (`vertex_color_is_srgb`, and a
   `pow(…, 2.2)` in the building shader); otherwise Godot treats them as linear light and they look
   washed out.
+- **Car damage** (`car_damage.gd`). On a hard hit, vertices of the car mesh near the impact are pushed
+  inward with a smooth falloff and normals are recomputed. Meshes are subdivided so they have vertices to
+  bend. Traffic cars you hit get their own dented copy.
+- **Police station is generated.** `tools/generate_police_station.py` writes the station scene from a floor
+  plan in code (~180 placeholder boxes, 11 lights, 7 NPCs). Edit the script and re-run it instead of moving
+  boxes by hand. The city builder instances the scene at the `police_department` landmark.
+- **Interaction.** Anything usable is an `Interactable` (Area3D on layer 5). The player's sphere finds the
+  closest one in front of the camera, the HUD shows "E  prompt", and E emits `interacted`. Scripts
+  (`police_station.gd`) connect to that signal.
+- **Indoor lighting.** `InteriorZone` swaps the sky's blue ambient light for neutral indoor light while the
+  camera is inside a building; otherwise floors look blue.
+- **Case data.** Each case is a JSON file in `data/cases/`; `CaseDatabase` loads them. The `GameState`
+  autoload (always loaded, reachable from any script) remembers the active case.
 - **Placeholder geometry.** `PlaceholderBlock` (`scripts/city/placeholder_block.gd`) is a coloured box
   with matching collision, editable live in the editor, until Blender models replace it.
 

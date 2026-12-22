@@ -1,0 +1,1588 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/police_department/police_station.gd" id="1_station"]
+[ext_resource type="Script" path="res://scripts/city/placeholder_block.gd" id="2_block"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="3_interact"]
+[ext_resource type="PackedScene" path="res://scenes/npc/npc_placeholder.tscn" id="4_npc"]
+[ext_resource type="Script" path="res://scripts/environment/interior_zone.gd" id="5_zone"]
+
+[sub_resource type="BoxShape3D" id="Box_CaseComputer"]
+size = Vector3(1.4, 1, 1)
+
+[sub_resource type="BoxShape3D" id="Box_EvidenceBoard"]
+size = Vector3(0.8, 1.6, 2.8)
+
+[sub_resource type="BoxShape3D" id="Box_EvidenceIntake"]
+size = Vector3(3, 1, 0.8)
+
+[sub_resource type="BoxShape3D" id="Box_InterrogationTable"]
+size = Vector3(1.8, 1, 1.4)
+
+[sub_resource type="BoxShape3D" id="Box_OneWayMirror"]
+size = Vector3(0.8, 1.2, 3.6)
+
+[sub_resource type="BoxShape3D" id="Box_CoffeeMachine"]
+size = Vector3(0.8, 1, 0.8)
+
+[sub_resource type="BoxShape3D" id="Box_WaterCooler"]
+size = Vector3(0.8, 1.2, 0.8)
+
+[node name="PoliceStation" type="Node3D"]
+script = ExtResource("1_station")
+
+[node name="Structure" type="Node3D" parent="."]
+
+[node name="Exterior" type="Node3D" parent="."]
+
+[node name="Furniture" type="Node3D" parent="."]
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="NPCs" type="Node3D" parent="."]
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="Wall" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -14.8)
+script = ExtResource("2_block")
+size = Vector3(21, 14, 0.4)
+color = Color(0.93, 0.92, 0.88, 1)
+
+[node name="Lintel" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -14.8)
+script = ExtResource("2_block")
+size = Vector3(4, 11, 0.4)
+color = Color(0.93, 0.92, 0.88, 1)
+
+[node name="Wall2" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -14.8)
+script = ExtResource("2_block")
+size = Vector3(21, 14, 0.4)
+color = Color(0.93, 0.92, 0.88, 1)
+
+[node name="Wall3" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 14.8)
+script = ExtResource("2_block")
+size = Vector3(46, 14, 0.4)
+color = Color(0.93, 0.92, 0.88, 1)
+
+[node name="Wall4" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.8, 0, 0)
+script = ExtResource("2_block")
+size = Vector3(0.4, 14, 29.2)
+color = Color(0.93, 0.92, 0.88, 1)
+
+[node name="Wall5" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.8, 0, 0)
+script = ExtResource("2_block")
+size = Vector3(0.4, 14, 29.2)
+color = Color(0.93, 0.92, 0.88, 1)
+
+[node name="Roof" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.7, 0)
+script = ExtResource("2_block")
+size = Vector3(46, 0.3, 30)
+color = Color(0.6, 0.6, 0.6, 1)
+
+[node name="Band" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, -15.05)
+script = ExtResource("2_block")
+size = Vector3(46.2, 1.2, 0.1)
+color = Color(0.12, 0.25, 0.5, 1)
+collide = false
+
+[node name="Band2" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, 15.05)
+script = ExtResource("2_block")
+size = Vector3(46.2, 1.2, 0.1)
+color = Color(0.12, 0.25, 0.5, 1)
+collide = false
+
+[node name="Band3" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.05, 12, 0)
+script = ExtResource("2_block")
+size = Vector3(0.1, 1.2, 30.2)
+color = Color(0.12, 0.25, 0.5, 1)
+collide = false
+
+[node name="Band4" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.05, 12, 0)
+script = ExtResource("2_block")
+size = Vector3(0.1, 1.2, 30.2)
+color = Color(0.12, 0.25, 0.5, 1)
+collide = false
+
+[node name="Band5" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.4, -15.05)
+script = ExtResource("2_block")
+size = Vector3(46.2, 1.8, 0.1)
+color = Color(0.12, 0.2, 0.28, 1)
+collide = false
+
+[node name="Band6" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.4, 15.05)
+script = ExtResource("2_block")
+size = Vector3(46.2, 1.8, 0.1)
+color = Color(0.12, 0.2, 0.28, 1)
+collide = false
+
+[node name="Band7" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.05, 9.4, 0)
+script = ExtResource("2_block")
+size = Vector3(0.1, 1.8, 30.2)
+color = Color(0.12, 0.2, 0.28, 1)
+collide = false
+
+[node name="Band8" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.05, 9.4, 0)
+script = ExtResource("2_block")
+size = Vector3(0.1, 1.8, 30.2)
+color = Color(0.12, 0.2, 0.28, 1)
+collide = false
+
+[node name="Band9" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, -15.05)
+script = ExtResource("2_block")
+size = Vector3(46.2, 1.8, 0.1)
+color = Color(0.12, 0.2, 0.28, 1)
+collide = false
+
+[node name="Band10" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, 15.05)
+script = ExtResource("2_block")
+size = Vector3(46.2, 1.8, 0.1)
+color = Color(0.12, 0.2, 0.28, 1)
+collide = false
+
+[node name="Band11" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.05, 5.4, 0)
+script = ExtResource("2_block")
+size = Vector3(0.1, 1.8, 30.2)
+color = Color(0.12, 0.2, 0.28, 1)
+collide = false
+
+[node name="Band12" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.05, 5.4, 0)
+script = ExtResource("2_block")
+size = Vector3(0.1, 1.8, 30.2)
+color = Color(0.12, 0.2, 0.28, 1)
+collide = false
+
+[node name="Window" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.75, 1.1, -15.05)
+script = ExtResource("2_block")
+size = Vector3(18.5, 1.6, 0.1)
+color = Color(0.12, 0.2, 0.28, 1)
+collide = false
+
+[node name="Window2" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 1.1, -15.05)
+script = ExtResource("2_block")
+size = Vector3(18.5, 1.6, 0.1)
+color = Color(0.12, 0.2, 0.28, 1)
+collide = false
+
+[node name="Window3" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 15.05)
+script = ExtResource("2_block")
+size = Vector3(44, 1.6, 0.1)
+color = Color(0.12, 0.2, 0.28, 1)
+collide = false
+
+[node name="Window4" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.05, 1.1, 0)
+script = ExtResource("2_block")
+size = Vector3(0.1, 1.6, 28)
+color = Color(0.12, 0.2, 0.28, 1)
+collide = false
+
+[node name="Window5" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.05, 1.1, 0)
+script = ExtResource("2_block")
+size = Vector3(0.1, 1.6, 28)
+color = Color(0.12, 0.2, 0.28, 1)
+collide = false
+
+[node name="Canopy" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -17)
+script = ExtResource("2_block")
+size = Vector3(10, 0.4, 4)
+color = Color(0.12, 0.25, 0.5, 1)
+
+[node name="CanopyPost" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0, -18.7)
+script = ExtResource("2_block")
+size = Vector3(0.3, 3.2, 0.3)
+color = Color(0.5, 0.52, 0.55, 1)
+
+[node name="CanopyPost2" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, -18.7)
+script = ExtResource("2_block")
+size = Vector3(0.3, 3.2, 0.3)
+color = Color(0.5, 0.52, 0.55, 1)
+
+[node name="Walkway" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, -20)
+script = ExtResource("2_block")
+size = Vector3(46, 0.1, 10)
+color = Color(0.72, 0.71, 0.68, 1)
+
+[node name="FlagPole" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -20)
+script = ExtResource("2_block")
+size = Vector3(0.2, 14, 0.2)
+color = Color(0.85, 0.85, 0.85, 1)
+
+[node name="Flag" type="StaticBody3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.9, 12, -20)
+script = ExtResource("2_block")
+size = Vector3(1.6, 1, 0.05)
+color = Color(0.15, 0.25, 0.6, 1)
+collide = false
+
+[node name="Sign" type="Label3D" parent="Exterior"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 7.6, -15.15)
+pixel_size = 0.012
+modulate = Color(0.1, 0.2, 0.45, 1)
+text = "MIAMI METRO POLICE DEPARTMENT"
+font_size = 160
+outline_size = 0
+
+[node name="CanopySign" type="Label3D" parent="Exterior"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3.25, -19.05)
+pixel_size = 0.01
+modulate = Color(1, 1, 1, 1)
+text = "MIAMI METRO PD"
+font_size = 48
+outline_size = 0
+
+[node name="Wall6" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.2, 0, -6)
+script = ExtResource("2_block")
+size = Vector3(6.8, 4, 0.2)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Lintel2" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 2.4, -6)
+script = ExtResource("2_block")
+size = Vector3(1.6, 1.6, 0.2)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Wall7" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.1, 0, -6)
+script = ExtResource("2_block")
+size = Vector3(12.2, 4, 0.2)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Lintel3" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -6)
+script = ExtResource("2_block")
+size = Vector3(4, 1.6, 0.2)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Wall8" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 0, -6)
+script = ExtResource("2_block")
+size = Vector3(12.2, 4, 0.2)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Lintel4" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2.4, -6)
+script = ExtResource("2_block")
+size = Vector3(1.6, 1.6, 0.2)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Wall9" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.2, 0, -6)
+script = ExtResource("2_block")
+size = Vector3(6.8, 4, 0.2)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Wall10" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.95, 0, 6)
+script = ExtResource("2_block")
+size = Vector3(5.3, 4, 0.2)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Lintel5" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 2.4, 6)
+script = ExtResource("2_block")
+size = Vector3(1.6, 1.6, 0.2)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Wall11" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.25, 0, 6)
+script = ExtResource("2_block")
+size = Vector3(8.9, 4, 0.2)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Lintel6" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.4, 6)
+script = ExtResource("2_block")
+size = Vector3(1.6, 1.6, 0.2)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Wall12" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 6)
+script = ExtResource("2_block")
+size = Vector3(5.4, 4, 0.2)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Lintel7" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.4, 6)
+script = ExtResource("2_block")
+size = Vector3(1.6, 1.6, 0.2)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Wall13" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 0, 6)
+script = ExtResource("2_block")
+size = Vector3(10.9, 4, 0.2)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Lintel8" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 2.4, 6)
+script = ExtResource("2_block")
+size = Vector3(1.6, 1.6, 0.2)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Wall14" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.45, 0, 6)
+script = ExtResource("2_block")
+size = Vector3(8.3, 4, 0.2)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Wall15" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -10.35)
+script = ExtResource("2_block")
+size = Vector3(0.2, 4, 8.5)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Wall16" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -10.35)
+script = ExtResource("2_block")
+size = Vector3(0.2, 4, 8.5)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Wall17" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 10.35)
+script = ExtResource("2_block")
+size = Vector3(0.2, 4, 8.5)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Wall18" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 10.35)
+script = ExtResource("2_block")
+size = Vector3(0.2, 4, 8.5)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Wall19" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 7.3)
+script = ExtResource("2_block")
+size = Vector3(0.2, 4, 2.4)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="Wall20" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 13.55)
+script = ExtResource("2_block")
+size = Vector3(0.2, 4, 2.1)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="MirrorBase" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 10.5)
+script = ExtResource("2_block")
+size = Vector3(0.2, 1, 4)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="MirrorTop" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.4, 10.5)
+script = ExtResource("2_block")
+size = Vector3(0.2, 1.6, 4)
+color = Color(0.86, 0.85, 0.8, 1)
+
+[node name="OneWayMirror" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1, 10.5)
+script = ExtResource("2_block")
+size = Vector3(0.06, 1.4, 4)
+color = Color(0.15, 0.18, 0.2, 0.55)
+
+[node name="InteriorZone" type="Node3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+script = ExtResource("5_zone")
+size = Vector3(45.6, 4, 29.6)
+
+[node name="LabFloor" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.3, -0.08, -10.3)
+script = ExtResource("2_block")
+size = Vector3(14.6, 0.1, 8.6)
+color = Color(0.85, 0.87, 0.88, 1)
+
+[node name="LabCeiling" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.3, 4, -10.3)
+script = ExtResource("2_block")
+size = Vector3(14.6, 0.2, 8.6)
+color = Color(0.88, 0.88, 0.86, 1)
+
+[node name="LabLightPanel" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.3, 3.96, -10.3)
+script = ExtResource("2_block")
+size = Vector3(1.2, 0.04, 0.6)
+color = Color(0.95, 0.95, 0.9, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="LabLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.3, 3.6, -10.3)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1
+omni_range = 10.95
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+
+[node name="LobbyFloor" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, -10.3)
+script = ExtResource("2_block")
+size = Vector3(16, 0.1, 8.6)
+color = Color(0.78, 0.76, 0.7, 1)
+
+[node name="LobbyCeiling" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -10.3)
+script = ExtResource("2_block")
+size = Vector3(16, 0.2, 8.6)
+color = Color(0.88, 0.88, 0.86, 1)
+
+[node name="LobbyLightPanel" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.96, -10.3)
+script = ExtResource("2_block")
+size = Vector3(1.2, 0.04, 0.6)
+color = Color(0.95, 0.95, 0.9, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="LobbyLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -10.3)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1
+omni_range = 12
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+
+[node name="LieutenantFloor" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.3, -0.08, -10.3)
+script = ExtResource("2_block")
+size = Vector3(14.6, 0.1, 8.6)
+color = Color(0.45, 0.36, 0.3, 1)
+
+[node name="LieutenantCeiling" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.3, 4, -10.3)
+script = ExtResource("2_block")
+size = Vector3(14.6, 0.2, 8.6)
+color = Color(0.88, 0.88, 0.86, 1)
+
+[node name="LieutenantLightPanel" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.3, 3.96, -10.3)
+script = ExtResource("2_block")
+size = Vector3(1.2, 0.04, 0.6)
+color = Color(0.95, 0.95, 0.9, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="LieutenantLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.3, 3.6, -10.3)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1
+omni_range = 10.95
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+
+[node name="BullpenFloor" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0)
+script = ExtResource("2_block")
+size = Vector3(45.2, 0.1, 12)
+color = Color(0.32, 0.36, 0.42, 1)
+
+[node name="BullpenCeiling" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+script = ExtResource("2_block")
+size = Vector3(45.2, 0.2, 12)
+color = Color(0.88, 0.88, 0.86, 1)
+
+[node name="BullpenLightPanel" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 3.96, 0)
+script = ExtResource("2_block")
+size = Vector3(1.2, 0.04, 0.6)
+color = Color(0.95, 0.95, 0.9, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="BullpenLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 3.6, 0)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1
+omni_range = 9
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+
+[node name="BullpenLightPanel2" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.96, 0)
+script = ExtResource("2_block")
+size = Vector3(1.2, 0.04, 0.6)
+color = Color(0.95, 0.95, 0.9, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="BullpenLight2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1
+omni_range = 9
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+
+[node name="BullpenLightPanel3" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 3.96, 0)
+script = ExtResource("2_block")
+size = Vector3(1.2, 0.04, 0.6)
+color = Color(0.95, 0.95, 0.9, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="BullpenLight3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 3.6, 0)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1
+omni_range = 9
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+
+[node name="OfficeFloor" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3, -0.08, 10.3)
+script = ExtResource("2_block")
+size = Vector3(12.6, 0.1, 8.6)
+color = Color(0.45, 0.36, 0.3, 1)
+
+[node name="OfficeCeiling" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3, 4, 10.3)
+script = ExtResource("2_block")
+size = Vector3(12.6, 0.2, 8.6)
+color = Color(0.88, 0.88, 0.86, 1)
+
+[node name="OfficeLightPanel" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3, 3.96, 10.3)
+script = ExtResource("2_block")
+size = Vector3(1.2, 0.04, 0.6)
+color = Color(0.95, 0.95, 0.9, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="OfficeLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3, 3.6, 10.3)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1
+omni_range = 9.45
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+
+[node name="InterrogationFloor" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -0.08, 10.3)
+script = ExtResource("2_block")
+size = Vector3(8, 0.1, 8.6)
+color = Color(0.42, 0.42, 0.42, 1)
+
+[node name="InterrogationCeiling" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 4, 10.3)
+script = ExtResource("2_block")
+size = Vector3(8, 0.2, 8.6)
+color = Color(0.88, 0.88, 0.86, 1)
+
+[node name="InterrogationLightPanel" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3.96, 10.3)
+script = ExtResource("2_block")
+size = Vector3(1.2, 0.04, 0.6)
+color = Color(0.95, 0.95, 0.9, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="InterrogationLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3.6, 10.3)
+light_color = Color(1, 0.88, 0.7, 1)
+light_energy = 0.7
+omni_range = 6.45
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+
+[node name="ObservationFloor" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -0.08, 10.3)
+script = ExtResource("2_block")
+size = Vector3(6, 0.1, 8.6)
+color = Color(0.3, 0.3, 0.32, 1)
+
+[node name="ObservationCeiling" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 4, 10.3)
+script = ExtResource("2_block")
+size = Vector3(6, 0.2, 8.6)
+color = Color(0.88, 0.88, 0.86, 1)
+
+[node name="ObservationLightPanel" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 3.96, 10.3)
+script = ExtResource("2_block")
+size = Vector3(1.2, 0.04, 0.6)
+color = Color(0.95, 0.95, 0.9, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="ObservationLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 3.6, 10.3)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 0.35
+omni_range = 6.45
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+
+[node name="EvidenceFloor" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.3, -0.08, 10.3)
+script = ExtResource("2_block")
+size = Vector3(18.6, 0.1, 8.6)
+color = Color(0.5, 0.5, 0.5, 1)
+
+[node name="EvidenceCeiling" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.3, 4, 10.3)
+script = ExtResource("2_block")
+size = Vector3(18.6, 0.2, 8.6)
+color = Color(0.88, 0.88, 0.86, 1)
+
+[node name="EvidenceLightPanel" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3.96, 10.5)
+script = ExtResource("2_block")
+size = Vector3(1.2, 0.04, 0.6)
+color = Color(0.95, 0.95, 0.9, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="EvidenceLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3.6, 10.5)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1
+omni_range = 9
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+
+[node name="EvidenceLightPanel2" type="StaticBody3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 3.96, 10.5)
+script = ExtResource("2_block")
+size = Vector3(1.2, 0.04, 0.6)
+color = Color(0.95, 0.95, 0.9, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="EvidenceLight2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 3.6, 10.5)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1
+omni_range = 9
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 15.0
+
+[node name="LabBench" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 0.02, -12.6)
+script = ExtResource("2_block")
+size = Vector3(7, 0.95, 1.2)
+color = Color(0.85, 0.87, 0.9, 1)
+view_distance = 70
+
+[node name="LabBench2" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 0.02, -9)
+script = ExtResource("2_block")
+size = Vector3(7, 0.95, 1.2)
+color = Color(0.85, 0.87, 0.9, 1)
+view_distance = 70
+
+[node name="Microscope" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0.97, -12.6)
+script = ExtResource("2_block")
+size = Vector3(0.3, 0.45, 0.3)
+color = Color(0.12, 0.12, 0.14, 1)
+collide = false
+view_distance = 70
+
+[node name="Microscope2" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0.97, -9)
+script = ExtResource("2_block")
+size = Vector3(0.3, 0.45, 0.3)
+color = Color(0.12, 0.12, 0.14, 1)
+collide = false
+view_distance = 70
+
+[node name="LabScreen" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.97, -12.9)
+script = ExtResource("2_block")
+size = Vector3(0.7, 0.45, 0.06)
+color = Color(0.35, 0.65, 0.95, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="SampleFridge" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.02, -13)
+script = ExtResource("2_block")
+size = Vector3(0.9, 2, 1)
+color = Color(0.95, 0.95, 0.97, 1)
+view_distance = 70
+
+[node name="Cabinet" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.2, 0.02, -8.5)
+script = ExtResource("2_block")
+size = Vector3(0.7, 1.4, 2)
+color = Color(0.5, 0.52, 0.55, 1)
+view_distance = 70
+
+[node name="Reception" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0.02, -10.5)
+script = ExtResource("2_block")
+size = Vector3(0.8, 1.1, 4)
+color = Color(0.42, 0.29, 0.19, 1)
+view_distance = 70
+
+[node name="ReceptionTop" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 1.12, -10.5)
+script = ExtResource("2_block")
+size = Vector3(1, 0.05, 4.2)
+color = Color(0.8, 0.78, 0.72, 1)
+view_distance = 70
+
+[node name="Bench" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3, 0.02, -11)
+script = ExtResource("2_block")
+size = Vector3(0.6, 0.45, 3)
+color = Color(0.28, 0.19, 0.13, 1)
+view_distance = 70
+
+[node name="Plant" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0.02, -14)
+script = ExtResource("2_block")
+size = Vector3(0.6, 1.4, 0.6)
+color = Color(0.2, 0.45, 0.2, 1)
+view_distance = 70
+
+[node name="Plant2" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0.02, -14)
+script = ExtResource("2_block")
+size = Vector3(0.6, 1.4, 0.6)
+color = Color(0.2, 0.45, 0.2, 1)
+view_distance = 70
+
+[node name="FloorSeal" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -10.5)
+script = ExtResource("2_block")
+size = Vector3(3, 0.01, 3)
+color = Color(0.12, 0.25, 0.5, 1)
+collide = false
+view_distance = 70
+
+[node name="HomicideSign" type="Label3D" parent="Structure"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3.3, -6.15)
+pixel_size = 0.01
+modulate = Color(0.12, 0.25, 0.5, 1)
+text = "HOMICIDE DIVISION"
+font_size = 64
+outline_size = 0
+
+[node name="Desk" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0.02, -11)
+script = ExtResource("2_block")
+size = Vector3(2.4, 0.78, 1.1)
+color = Color(0.28, 0.19, 0.13, 1)
+view_distance = 70
+
+[node name="Monitor" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.8, -11.3)
+script = ExtResource("2_block")
+size = Vector3(0.6, 0.42, 0.06)
+color = Color(0.35, 0.65, 0.95, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="Chair" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0.02, -12.4)
+script = ExtResource("2_block")
+size = Vector3(0.6, 0.55, 0.6)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="Chair2" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.7, 0.02, -9.4)
+script = ExtResource("2_block")
+size = Vector3(0.55, 0.5, 0.55)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="Chair3" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.3, 0.02, -9.4)
+script = ExtResource("2_block")
+size = Vector3(0.55, 0.5, 0.55)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="Bookshelf" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.2, 0.02, -10.5)
+script = ExtResource("2_block")
+size = Vector3(0.6, 2.2, 3)
+color = Color(0.28, 0.19, 0.13, 1)
+view_distance = 70
+
+[node name="LieutenantDoorSign" type="Label3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2.75, -5.85)
+pixel_size = 0.01
+modulate = Color(0.15, 0.15, 0.15, 1)
+text = "LIEUTENANT"
+font_size = 40
+outline_size = 0
+
+[node name="Desk2" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.02, -3)
+script = ExtResource("2_block")
+size = Vector3(1.8, 0.76, 0.9)
+color = Color(0.42, 0.29, 0.19, 1)
+view_distance = 70
+
+[node name="Monitor2" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.78, -3.3)
+script = ExtResource("2_block")
+size = Vector3(0.6, 0.42, 0.06)
+color = Color(0.35, 0.65, 0.95, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="Keyboard" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.78, -2.9)
+script = ExtResource("2_block")
+size = Vector3(0.45, 0.02, 0.15)
+color = Color(0.12, 0.12, 0.14, 1)
+collide = false
+view_distance = 70
+
+[node name="Chair4" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.02, -2.1)
+script = ExtResource("2_block")
+size = Vector3(0.55, 0.5, 0.55)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="Desk3" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.02, 3)
+script = ExtResource("2_block")
+size = Vector3(1.8, 0.76, 0.9)
+color = Color(0.42, 0.29, 0.19, 1)
+view_distance = 70
+
+[node name="Monitor3" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.78, 3.3)
+script = ExtResource("2_block")
+size = Vector3(0.6, 0.42, 0.06)
+color = Color(0.35, 0.65, 0.95, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="Keyboard2" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.78, 2.9)
+script = ExtResource("2_block")
+size = Vector3(0.45, 0.02, 0.15)
+color = Color(0.12, 0.12, 0.14, 1)
+collide = false
+view_distance = 70
+
+[node name="Chair5" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.02, 2.1)
+script = ExtResource("2_block")
+size = Vector3(0.55, 0.5, 0.55)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="Desk4" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.02, -3)
+script = ExtResource("2_block")
+size = Vector3(1.8, 0.76, 0.9)
+color = Color(0.42, 0.29, 0.19, 1)
+view_distance = 70
+
+[node name="Monitor4" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.78, -3.3)
+script = ExtResource("2_block")
+size = Vector3(0.6, 0.42, 0.06)
+color = Color(0.35, 0.65, 0.95, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="Keyboard3" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.78, -2.9)
+script = ExtResource("2_block")
+size = Vector3(0.45, 0.02, 0.15)
+color = Color(0.12, 0.12, 0.14, 1)
+collide = false
+view_distance = 70
+
+[node name="Chair6" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.02, -2.1)
+script = ExtResource("2_block")
+size = Vector3(0.55, 0.5, 0.55)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="Desk5" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.02, 3)
+script = ExtResource("2_block")
+size = Vector3(1.8, 0.76, 0.9)
+color = Color(0.42, 0.29, 0.19, 1)
+view_distance = 70
+
+[node name="Monitor5" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.78, 3.3)
+script = ExtResource("2_block")
+size = Vector3(0.6, 0.42, 0.06)
+color = Color(0.35, 0.65, 0.95, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="Keyboard4" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.78, 2.9)
+script = ExtResource("2_block")
+size = Vector3(0.45, 0.02, 0.15)
+color = Color(0.12, 0.12, 0.14, 1)
+collide = false
+view_distance = 70
+
+[node name="Chair7" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.02, 2.1)
+script = ExtResource("2_block")
+size = Vector3(0.55, 0.5, 0.55)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="Desk6" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.02, -3)
+script = ExtResource("2_block")
+size = Vector3(1.8, 0.76, 0.9)
+color = Color(0.42, 0.29, 0.19, 1)
+view_distance = 70
+
+[node name="Monitor6" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.78, -3.3)
+script = ExtResource("2_block")
+size = Vector3(0.6, 0.42, 0.06)
+color = Color(0.35, 0.65, 0.95, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="Keyboard5" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.78, -2.9)
+script = ExtResource("2_block")
+size = Vector3(0.45, 0.02, 0.15)
+color = Color(0.12, 0.12, 0.14, 1)
+collide = false
+view_distance = 70
+
+[node name="Chair8" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.02, -2.1)
+script = ExtResource("2_block")
+size = Vector3(0.55, 0.5, 0.55)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="Desk7" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.02, 3)
+script = ExtResource("2_block")
+size = Vector3(1.8, 0.76, 0.9)
+color = Color(0.42, 0.29, 0.19, 1)
+view_distance = 70
+
+[node name="Monitor7" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.78, 3.3)
+script = ExtResource("2_block")
+size = Vector3(0.6, 0.42, 0.06)
+color = Color(0.35, 0.65, 0.95, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="Keyboard6" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.78, 2.9)
+script = ExtResource("2_block")
+size = Vector3(0.45, 0.02, 0.15)
+color = Color(0.12, 0.12, 0.14, 1)
+collide = false
+view_distance = 70
+
+[node name="Chair9" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.02, 2.1)
+script = ExtResource("2_block")
+size = Vector3(0.55, 0.5, 0.55)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="Desk8" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.02, -3)
+script = ExtResource("2_block")
+size = Vector3(1.8, 0.76, 0.9)
+color = Color(0.42, 0.29, 0.19, 1)
+view_distance = 70
+
+[node name="Monitor8" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.78, -3.3)
+script = ExtResource("2_block")
+size = Vector3(0.6, 0.42, 0.06)
+color = Color(0.35, 0.65, 0.95, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="Keyboard7" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.78, -2.9)
+script = ExtResource("2_block")
+size = Vector3(0.45, 0.02, 0.15)
+color = Color(0.12, 0.12, 0.14, 1)
+collide = false
+view_distance = 70
+
+[node name="Chair10" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.02, -2.1)
+script = ExtResource("2_block")
+size = Vector3(0.55, 0.5, 0.55)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="Desk9" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.02, 3)
+script = ExtResource("2_block")
+size = Vector3(1.8, 0.76, 0.9)
+color = Color(0.42, 0.29, 0.19, 1)
+view_distance = 70
+
+[node name="Monitor9" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.78, 3.3)
+script = ExtResource("2_block")
+size = Vector3(0.6, 0.42, 0.06)
+color = Color(0.35, 0.65, 0.95, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="Keyboard8" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.78, 2.9)
+script = ExtResource("2_block")
+size = Vector3(0.45, 0.02, 0.15)
+color = Color(0.12, 0.12, 0.14, 1)
+collide = false
+view_distance = 70
+
+[node name="Chair11" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.02, 2.1)
+script = ExtResource("2_block")
+size = Vector3(0.55, 0.5, 0.55)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="Desk10" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.02, -3)
+script = ExtResource("2_block")
+size = Vector3(1.8, 0.76, 0.9)
+color = Color(0.42, 0.29, 0.19, 1)
+view_distance = 70
+
+[node name="Monitor10" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.78, -3.3)
+script = ExtResource("2_block")
+size = Vector3(0.6, 0.42, 0.06)
+color = Color(0.35, 0.65, 0.95, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="Keyboard9" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.78, -2.9)
+script = ExtResource("2_block")
+size = Vector3(0.45, 0.02, 0.15)
+color = Color(0.12, 0.12, 0.14, 1)
+collide = false
+view_distance = 70
+
+[node name="Chair12" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.02, -2.1)
+script = ExtResource("2_block")
+size = Vector3(0.55, 0.5, 0.55)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="Desk11" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.02, 3)
+script = ExtResource("2_block")
+size = Vector3(1.8, 0.76, 0.9)
+color = Color(0.42, 0.29, 0.19, 1)
+view_distance = 70
+
+[node name="Monitor11" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.78, 3.3)
+script = ExtResource("2_block")
+size = Vector3(0.6, 0.42, 0.06)
+color = Color(0.35, 0.65, 0.95, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="Keyboard10" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.78, 2.9)
+script = ExtResource("2_block")
+size = Vector3(0.45, 0.02, 0.15)
+color = Color(0.12, 0.12, 0.14, 1)
+collide = false
+view_distance = 70
+
+[node name="Chair13" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.02, 2.1)
+script = ExtResource("2_block")
+size = Vector3(0.55, 0.5, 0.55)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="Desk12" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.02, -3)
+script = ExtResource("2_block")
+size = Vector3(1.8, 0.76, 0.9)
+color = Color(0.42, 0.29, 0.19, 1)
+view_distance = 70
+
+[node name="Monitor12" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.78, -3.3)
+script = ExtResource("2_block")
+size = Vector3(0.6, 0.42, 0.06)
+color = Color(0.35, 0.65, 0.95, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="Keyboard11" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.78, -2.9)
+script = ExtResource("2_block")
+size = Vector3(0.45, 0.02, 0.15)
+color = Color(0.12, 0.12, 0.14, 1)
+collide = false
+view_distance = 70
+
+[node name="Chair14" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.02, -2.1)
+script = ExtResource("2_block")
+size = Vector3(0.55, 0.5, 0.55)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="Desk13" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.02, 3)
+script = ExtResource("2_block")
+size = Vector3(1.8, 0.76, 0.9)
+color = Color(0.42, 0.29, 0.19, 1)
+view_distance = 70
+
+[node name="Monitor13" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.78, 3.3)
+script = ExtResource("2_block")
+size = Vector3(0.6, 0.42, 0.06)
+color = Color(0.35, 0.65, 0.95, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="Keyboard12" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.78, 2.9)
+script = ExtResource("2_block")
+size = Vector3(0.45, 0.02, 0.15)
+color = Color(0.12, 0.12, 0.14, 1)
+collide = false
+view_distance = 70
+
+[node name="Chair15" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.02, 2.1)
+script = ExtResource("2_block")
+size = Vector3(0.55, 0.5, 0.55)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="CoffeeCounter" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.2, 0.02, 0)
+script = ExtResource("2_block")
+size = Vector3(0.7, 0.95, 2)
+color = Color(0.42, 0.29, 0.19, 1)
+view_distance = 70
+
+[node name="CoffeeMachine" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.2, 0.97, -0.4)
+script = ExtResource("2_block")
+size = Vector3(0.4, 0.5, 0.4)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="WaterCooler" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.2, 0.02, 0)
+script = ExtResource("2_block")
+size = Vector3(0.4, 1.2, 0.4)
+color = Color(0.7, 0.85, 0.95, 1)
+view_distance = 70
+
+[node name="FilingCabinet" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.25, 0.02, -4.2)
+script = ExtResource("2_block")
+size = Vector3(0.6, 1.3, 0.9)
+color = Color(0.5, 0.52, 0.55, 1)
+view_distance = 70
+
+[node name="FilingCabinet2" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.25, 0.02, 4.2)
+script = ExtResource("2_block")
+size = Vector3(0.6, 1.3, 0.9)
+color = Color(0.5, 0.52, 0.55, 1)
+view_distance = 70
+
+[node name="Desk14" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 0.02, 11.8)
+script = ExtResource("2_block")
+size = Vector3(2, 0.78, 1)
+color = Color(0.28, 0.19, 0.13, 1)
+view_distance = 70
+
+[node name="Monitor14" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 0.8, 12.1)
+script = ExtResource("2_block")
+size = Vector3(0.62, 0.44, 0.06)
+color = Color(0.35, 0.65, 0.95, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="Keyboard13" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 0.8, 11.6)
+script = ExtResource("2_block")
+size = Vector3(0.45, 0.02, 0.15)
+color = Color(0.12, 0.12, 0.14, 1)
+collide = false
+view_distance = 70
+
+[node name="DeskLamp" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.8, 0.8, 12)
+script = ExtResource("2_block")
+size = Vector3(0.15, 0.4, 0.15)
+color = Color(0.9, 0.85, 0.6, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="Chair16" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 0.02, 10.7)
+script = ExtResource("2_block")
+size = Vector3(0.6, 0.55, 0.6)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="EvidenceBoard" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.55, 0.92, 10.5)
+script = ExtResource("2_block")
+size = Vector3(0.06, 1.5, 2.8)
+color = Color(0.62, 0.47, 0.3, 1)
+view_distance = 70
+
+[node name="Note" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 1.22, 9.6)
+script = ExtResource("2_block")
+size = Vector3(0.02, 0.35, 0.28)
+color = Color(0.95, 0.95, 0.9, 1)
+collide = false
+view_distance = 70
+
+[node name="Note2" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 1.72, 10.3)
+script = ExtResource("2_block")
+size = Vector3(0.02, 0.35, 0.28)
+color = Color(0.9, 0.9, 0.7, 1)
+collide = false
+view_distance = 70
+
+[node name="Note3" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 1.32, 11.1)
+script = ExtResource("2_block")
+size = Vector3(0.02, 0.35, 0.28)
+color = Color(0.95, 0.95, 0.9, 1)
+collide = false
+view_distance = 70
+
+[node name="Note4" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 1.82, 11.5)
+script = ExtResource("2_block")
+size = Vector3(0.02, 0.35, 0.28)
+color = Color(0.85, 0.3, 0.3, 1)
+collide = false
+view_distance = 70
+
+[node name="FilingCabinet3" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8, 0.02, 14)
+script = ExtResource("2_block")
+size = Vector3(0.9, 1.3, 0.6)
+color = Color(0.5, 0.52, 0.55, 1)
+view_distance = 70
+
+[node name="Plant3" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.02, 14)
+script = ExtResource("2_block")
+size = Vector3(0.6, 1.2, 0.6)
+color = Color(0.2, 0.45, 0.2, 1)
+view_distance = 70
+
+[node name="OfficeDoorSign" type="Label3D" parent="Structure"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -16.5, 2.75, 5.85)
+pixel_size = 0.01
+modulate = Color(0.15, 0.15, 0.15, 1)
+text = "DETECTIVE"
+font_size = 40
+outline_size = 0
+
+[node name="InterrogationTable" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.02, 10.5)
+script = ExtResource("2_block")
+size = Vector3(1.6, 0.75, 0.9)
+color = Color(0.5, 0.52, 0.55, 1)
+view_distance = 70
+
+[node name="Chair17" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.02, 9.4)
+script = ExtResource("2_block")
+size = Vector3(0.5, 0.5, 0.5)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="Chair18" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.02, 11.6)
+script = ExtResource("2_block")
+size = Vector3(0.5, 0.5, 0.5)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="HangingLamp" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3.32, 10.5)
+script = ExtResource("2_block")
+size = Vector3(0.5, 0.2, 0.5)
+color = Color(1, 0.9, 0.7, 1)
+collide = false
+emissive = true
+view_distance = 70
+
+[node name="RecordingDesk" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.02, 10.5)
+script = ExtResource("2_block")
+size = Vector3(0.8, 0.8, 3)
+color = Color(0.28, 0.19, 0.13, 1)
+view_distance = 70
+
+[node name="Recorder" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.82, 10)
+script = ExtResource("2_block")
+size = Vector3(0.4, 0.15, 0.3)
+color = Color(0.12, 0.12, 0.14, 1)
+collide = false
+view_distance = 70
+
+[node name="Chair19" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.02, 10.5)
+script = ExtResource("2_block")
+size = Vector3(0.5, 0.5, 0.5)
+color = Color(0.12, 0.12, 0.14, 1)
+view_distance = 70
+
+[node name="InterrogationDoorSign" type="Label3D" parent="Structure"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 2.75, 5.85)
+pixel_size = 0.01
+modulate = Color(0.15, 0.15, 0.15, 1)
+text = "INTERROGATION"
+font_size = 40
+outline_size = 0
+
+[node name="Shelf" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.02, 11.6)
+script = ExtResource("2_block")
+size = Vector3(0.6, 2.2, 5)
+color = Color(0.5, 0.52, 0.55, 1)
+view_distance = 70
+
+[node name="Shelf2" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.02, 11.6)
+script = ExtResource("2_block")
+size = Vector3(0.6, 2.2, 5)
+color = Color(0.5, 0.52, 0.55, 1)
+view_distance = 70
+
+[node name="Shelf3" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.02, 11.6)
+script = ExtResource("2_block")
+size = Vector3(0.6, 2.2, 5)
+color = Color(0.5, 0.52, 0.55, 1)
+view_distance = 70
+
+[node name="Shelf4" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0.02, 11.6)
+script = ExtResource("2_block")
+size = Vector3(0.6, 2.2, 5)
+color = Color(0.5, 0.52, 0.55, 1)
+view_distance = 70
+
+[node name="IntakeCounter" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.02, 8.4)
+script = ExtResource("2_block")
+size = Vector3(3, 1.05, 0.7)
+color = Color(0.42, 0.29, 0.19, 1)
+view_distance = 70
+
+[node name="EvidenceBox" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.8, 1.07, 8.4)
+script = ExtResource("2_block")
+size = Vector3(0.4, 0.3, 0.3)
+color = Color(0.75, 0.6, 0.4, 1)
+collide = false
+view_distance = 70
+
+[node name="EvidenceDoorSign" type="Label3D" parent="Structure"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13.5, 2.75, 5.85)
+pixel_size = 0.01
+modulate = Color(0.15, 0.15, 0.15, 1)
+text = "EVIDENCE"
+font_size = 40
+outline_size = 0
+
+[node name="Ruiz" parent="NPCs" instance=ExtResource("4_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.02, -10.5)
+display_name = "Sgt. Tommy Ruiz"
+shirt_color = Color(0.12, 0.18, 0.35, 1)
+lines = Array[String](["Welcome to Miami Metro. Homicide is straight through, past the bullpen.", "Your office is in the back, on the left. Don't get lost."])
+
+[node name="Vargas" parent="NPCs" instance=ExtResource("4_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0.02, -12.9)
+display_name = "Lt. Elena Vargas"
+shirt_color = Color(0.45, 0.12, 0.15, 1)
+lines = Array[String](["Detective. There's a body at the marina. The case file is on your computer.", "Don't keep me waiting."])
+
+[node name="Castillo" parent="NPCs" instance=ExtResource("4_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.02, -10.8)
+display_name = "Ray Castillo"
+shirt_color = Color(0.9, 0.55, 0.2, 1)
+lines = Array[String](["Blood doesn't lie, Detective. People do.", "Bring me samples from a scene and I'll tell you what happened."])
+
+[node name="Brooks" parent="NPCs" instance=ExtResource("4_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.02, -2.1)
+display_name = "Det. Angela Brooks"
+shirt_color = Color(0.3, 0.45, 0.35, 1)
+lines = Array[String](["Heard you caught the marina case. Rough way to start the week.", "The marina guys don't talk to cops. Buy them a coffee first."])
+seated = true
+
+[node name="Santos" parent="NPCs" instance=ExtResource("4_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.02, 2.1)
+display_name = "Det. Mike Santos"
+shirt_color = Color(0.55, 0.5, 0.4, 1)
+lines = Array[String](["If you're looking for the good coffee, there isn't any.", "Paperwork, paperwork, paperwork."])
+seated = true
+
+[node name="Kim" parent="NPCs" instance=ExtResource("4_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0.02, 1.6)
+display_name = "Officer Dana Kim"
+shirt_color = Color(0.12, 0.18, 0.35, 1)
+lines = Array[String](["Patrol's been busy on I-95 tonight. Somebody keeps cutting through traffic.", "Need a cruiser? Ask the lieutenant. Nicely."])
+
+[node name="Mendez" parent="NPCs" instance=ExtResource("4_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.02, 9.4)
+display_name = "Officer Gus Mendez"
+shirt_color = Color(0.12, 0.18, 0.35, 1)
+lines = Array[String](["Evidence room. Sign everything in, sign everything out.", "Nothing logged for your case yet."])
+
+[node name="CaseComputer" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 0.62, 11.7)
+script = ExtResource("3_interact")
+prompt = "Use case computer"
+
+[node name="Shape" type="CollisionShape3D" parent="Interactables/CaseComputer"]
+shape = SubResource("Box_CaseComputer")
+
+[node name="EvidenceBoard" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.1, 0.92, 10.5)
+script = ExtResource("3_interact")
+prompt = "Look at evidence board"
+
+[node name="Shape" type="CollisionShape3D" parent="Interactables/EvidenceBoard"]
+shape = SubResource("Box_EvidenceBoard")
+
+[node name="EvidenceIntake" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.52, 8)
+script = ExtResource("3_interact")
+prompt = "Check evidence log"
+
+[node name="Shape" type="CollisionShape3D" parent="Interactables/EvidenceIntake"]
+shape = SubResource("Box_EvidenceIntake")
+
+[node name="InterrogationTable" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.52, 10.5)
+script = ExtResource("3_interact")
+prompt = "Interrogation table"
+message = "Nobody to question yet. Suspects you bring in will sit here."
+
+[node name="Shape" type="CollisionShape3D" parent="Interactables/InterrogationTable"]
+shape = SubResource("Box_InterrogationTable")
+
+[node name="OneWayMirror" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 1.52, 10.5)
+script = ExtResource("3_interact")
+prompt = "Look through the mirror"
+message = "From this side the mirror is a window. The interrogation room is empty."
+
+[node name="Shape" type="CollisionShape3D" parent="Interactables/OneWayMirror"]
+shape = SubResource("Box_OneWayMirror")
+
+[node name="CoffeeMachine" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.8, 1.02, -0.4)
+script = ExtResource("3_interact")
+prompt = "Get coffee"
+message = "You pour a cup. It tastes like it was brewed during the last administration."
+
+[node name="Shape" type="CollisionShape3D" parent="Interactables/CoffeeMachine"]
+shape = SubResource("Box_CoffeeMachine")
+
+[node name="WaterCooler" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.8, 0.82, 0)
+script = ExtResource("3_interact")
+prompt = "Drink water"
+message = "Ice cold. Small mercies."
+
+[node name="Shape" type="CollisionShape3D" parent="Interactables/WaterCooler"]
+shape = SubResource("Box_WaterCooler")
+
+[node name="PlayerSpawn" type="Marker3D" parent="." groups=["player_spawn"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -16.5, 0.62, 9.9)

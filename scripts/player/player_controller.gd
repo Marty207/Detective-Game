@@ -25,10 +25,19 @@ extends CharacterBody3D
 @export_range(0.0, 89.0) var max_pitch_degrees: float = 25.0
 
 const VEHICLE_ENTER_DISTANCE := 3.5  ## how close (metres) the detective must be to get in a car
+const INTERACT_RADIUS := 1.8         ## how close things must be to use them with E
+
+signal focus_changed(interactable: Interactable)
 
 var is_running: bool = false
 ## The car the detective is driving, or null when on foot.
 var current_vehicle: VehicleController = null
+## The Interactable that E would use right now (null if nothing is in reach).
+var focused_interactable: Interactable = null
+## True while a menu (like the case computer) is open: no walking, looking or driving.
+var input_locked: bool = false
+
+var _interaction_area: Area3D
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -42,8 +51,41 @@ func _ready() -> void:
 	# Without this the spring arm would "hit" the player's own capsule and zoom into their head.
 	_spring_arm.add_excluded_object(get_rid())
 
+	# A sphere around the detective that notices Interactables (physics layer 5).
+	_interaction_area = Area3D.new()
+	_interaction_area.name = "InteractionArea"
+	_interaction_area.collision_layer = 0
+	_interaction_area.collision_mask = Interactable.LAYER_INTERACTABLES
+	var shape := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = INTERACT_RADIUS
+	shape.shape = sphere
+	shape.position = Vector3(0, 1.0, 0)
+	_interaction_area.add_child(shape)
+	add_child(_interaction_area)
+
+
+## Locks or unlocks player control (used by menus).
+func set_input_locked(value: bool) -> void:
+	input_locked = value
+	if value:
+		velocity.x = 0.0
+		velocity.z = 0.0
+
+
+## Turns the camera to face a yaw angle (radians), e.g. at a spawn point.
+func set_look_yaw(yaw: float) -> void:
+	_camera_pivot.rotation.y = yaw
+	_visual.rotation.y = yaw
+
 
 func _unhandled_input(event: InputEvent) -> void:
+	if input_locked:
+		return
+	if event.is_action_pressed("interact") and not event.is_echo():
+		if focused_interactable and current_vehicle == null:
+			focused_interactable.interact(self)
+		return
 	if event.is_action_pressed("vehicle_enter_exit") and not event.is_echo():
 		if current_vehicle:
 			_exit_vehicle()
@@ -104,15 +146,19 @@ func is_driving() -> bool:
 
 func _physics_process(delta: float) -> void:
 	if is_driving():
+		_set_focus(null)
 		return
+	_update_focus()
 
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
-	elif Input.is_action_just_pressed("jump"):
+	elif Input.is_action_just_pressed("jump") and not input_locked:
 		velocity.y = jump_velocity
 
 	# x = right(+)/left(-), y = back(+)/forward(-). Length is already clamped to 1.
-	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var input := Vector2.ZERO
+	if not input_locked:
+		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 
 	# Movement is relative to where the camera looks, not where the body faces (GTA-style).
 	# The pivot only yaws, so its basis is always level with the ground.
@@ -141,3 +187,27 @@ func _physics_process(delta: float) -> void:
 
 func get_horizontal_speed() -> float:
 	return Vector2(velocity.x, velocity.z).length()
+
+
+## Picks the closest enabled Interactable in reach, preferring things in front of the camera.
+func _update_focus() -> void:
+	var best: Interactable = null
+	var best_score := INF
+	var forward := -_camera_pivot.global_transform.basis.z
+	for area in _interaction_area.get_overlapping_areas():
+		var item := area as Interactable
+		if item == null or not item.enabled:
+			continue
+		var to_item := item.global_position - global_position
+		to_item.y = 0.0
+		var score := to_item.length() - forward.dot(to_item.normalized()) * 0.8
+		if score < best_score:
+			best_score = score
+			best = item
+	_set_focus(best)
+
+
+func _set_focus(item: Interactable) -> void:
+	if item != focused_interactable:
+		focused_interactable = item
+		focus_changed.emit(item)

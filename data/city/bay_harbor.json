@@ -124,8 +124,8 @@
   ],
 
   "landmarks": [
-    { "type": "police_department", "name": "Bay Harbor Police Department", "at": [522, 350], "size": [46, 14, 30] },
-    { "type": "parking_lot", "name": "Police Parking", "at": [522, 336], "size": [72, 0, 20] },
+    { "type": "police_department", "name": "Miami Metro PD", "at": [522, 350], "size": [46, 14, 30], "scene": "res://scenes/police_department/police_station.tscn" },
+    { "type": "parking_lot", "name": "Police Parking", "at": [522, 336], "size": [72, 0, 20], "police_cars": 8 },
     { "type": "hospital", "name": "Bay Harbor General Hospital", "at": [318, 372], "size": [40, 22, 32] },
     { "type": "crane", "at": [470, 72] },
     { "type": "crane", "at": [540, 70] },

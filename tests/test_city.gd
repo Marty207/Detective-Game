@@ -48,9 +48,12 @@ func _run() -> void:
 	_check(highway.get("loop", false) and highway.dist[highway.dist.size() - 1] > 4000.0,
 		"I-95 is a closed loop (%.1f km)" % (highway.dist[highway.dist.size() - 1] / 1000.0))
 
-	# 3. Spawn at the police department
+	# 3. Spawn in the detective's office at Miami Metro PD
 	await _physics_frames(90)
-	_check(player.is_on_floor(), "detective stands on the police parking lot")
+	_check(player.is_on_floor(), "detective stands on the office floor")
+	var spawn_offset := Vector2(player.global_position.x - city.player_spawn.x, player.global_position.z - city.player_spawn.z)
+	_check(player.global_position.y < 1.0 and spawn_offset.length() < 0.5, "detective spawns at the station's spawn point")
+	player.set_look_yaw(0.0)  # face the office door instead of the desk
 	_check(car.global_position.y > -0.3 and car.global_position.y < 1.0 and car.get_speed_kmh() < 1.0,
 		"car is parked on the lot (y=%.2f)" % car.global_position.y)
 	var walk_start := player.global_position

@@ -1,0 +1,20 @@
+{
+  "id": "MM-2026-0098",
+  "title": "Calle Ocho Pawn Shop Robbery",
+  "type": "Robbery",
+  "status": "closed",
+  "priority": "normal",
+  "opened": "2026-09-03",
+  "location": { "name": "Ocho Pawn & Gold, Little Havana", "district": "Little Havana" },
+  "victim": {
+    "name": "Ernesto Vidal",
+    "age": 61,
+    "occupation": "Pawn shop owner",
+    "cause_of_death": "None. Victim survived with minor injuries."
+  },
+  "summary": "Two masked men took cash and jewellery from Ocho Pawn & Gold at closing time. One suspect was identified from a pawned ring and confessed. Case closed with an arrest.",
+  "notes": [
+    "Suspect arrested: Marco Delgado, 27.",
+    "Stolen items recovered from a storage unit in the Industrial District."
+  ]
+}

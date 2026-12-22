@@ -1,0 +1,20 @@
+{
+  "id": "MM-2019-0412",
+  "title": "The Biscayne Hotel Disappearance",
+  "type": "Missing person",
+  "status": "cold",
+  "priority": "low",
+  "opened": "2019-06-17",
+  "location": { "name": "The Azure Hotel, Biscayne", "district": "Biscayne" },
+  "victim": {
+    "name": "Claire Whitmore",
+    "age": 29,
+    "occupation": "Event planner",
+    "cause_of_death": "Unknown. Never found."
+  },
+  "summary": "Claire Whitmore checked into the Azure Hotel for a conference and was never seen leaving. Her room was undisturbed. The case went cold after six months with no new leads.",
+  "notes": [
+    "Last seen on hotel cameras in the lobby at 10:14 PM.",
+    "Her rental car was still in the hotel garage."
+  ]
+}

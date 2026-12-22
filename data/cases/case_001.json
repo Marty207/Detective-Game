@@ -1,0 +1,22 @@
+{
+  "id": "MM-2026-0147",
+  "title": "The Marina Drifter",
+  "type": "Homicide",
+  "status": "open",
+  "priority": "high",
+  "opened": "2026-12-21",
+  "location": { "name": "Bay Harbor Marina, Pier 3", "district": "Marina" },
+  "victim": {
+    "name": "Daniel Reyes",
+    "age": 34,
+    "occupation": "Charter boat captain",
+    "cause_of_death": "Blunt force trauma to the head. Body recovered from the water."
+  },
+  "summary": "A dock worker found the body of charter captain Daniel Reyes floating between the slips at Pier 3 just after sunrise. His boat, the Lucia, is missing from its berth. Reyes owed money around the marina and had argued with someone on the docks the night before.",
+  "notes": [
+    "Body discovered at 6:40 AM by dock worker Luis Ortega.",
+    "Victim's charter boat 'Lucia' is missing from slip 14.",
+    "Marina cameras on Pier 3 were switched off at 11:52 PM.",
+    "Medical examiner puts time of death between 11 PM and 1 AM."
+  ]
+}
