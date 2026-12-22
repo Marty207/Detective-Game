@@ -274,7 +274,7 @@ func _update_bodies() -> void:
 				continue
 			car.body = _free.pop_back()
 			var body := _pool[car.body]
-			(body.get_child(0) as MeshInstance3D).mesh = _meshes[car.mesh]
+			(body.get_child(0) as MeshInstance3D).mesh = car.damage.mesh if car.has("damage") else _meshes[car.mesh]
 			body.visible = true
 			body.collision_layer = 4
 			body.global_transform = _car_transform(car)
@@ -306,7 +306,7 @@ func _release(i: int) -> void:
 
 func _make_pool() -> void:
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(1.9, 1.5, CAR_LENGTH)
+	shape.size = Vector3(1.9, 1.5, CarMesh.LENGTH)
 	for k in pool_size:
 		var body := AnimatableBody3D.new()
 		body.name = "TrafficCar%d" % k
@@ -314,6 +314,7 @@ func _make_pool() -> void:
 		body.collision_layer = 0
 		body.collision_mask = 0
 		body.visible = false
+		body.set_meta("dent_handler", self)  # lets CarDamage on the player's car dent us
 		var mesh := MeshInstance3D.new()
 		mesh.visibility_range_end = active_radius + 50.0
 		body.add_child(mesh)
@@ -327,36 +328,22 @@ func _make_pool() -> void:
 		_free.append(k)
 
 
-## One low-poly car mesh per paint colour: body, cabin, windows and wheels in a single draw call.
+## One car mesh per paint colour, shared by every car of that colour (one draw call each).
 func _make_meshes() -> void:
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
-	material.roughness = 0.45
 	for paint in PALETTE:
-		var bucket := CityBuilder.MeshBucket.new()
-		var glass := Color(0.08, 0.1, 0.13)
-		var tire := Color(0.05, 0.05, 0.05)
-		_box(bucket, Vector3(0, 0.35, 0), Vector3(1.85, 0.62, CAR_LENGTH), paint)
-		_box(bucket, Vector3(0, 0.97, 0.25), Vector3(1.6, 0.55, 2.3), glass)
-		_box(bucket, Vector3(0, 1.52, 0.3), Vector3(1.5, 0.06, 2.0), paint)
-		_box(bucket, Vector3(0, 0.6, -2.31), Vector3(1.5, 0.12, 0.04), Color(1.0, 0.95, 0.8))   # headlights (nose, -Z)
-		_box(bucket, Vector3(0, 0.62, 2.31), Vector3(1.6, 0.12, 0.04), Color(0.8, 0.05, 0.05))  # tail lights
-		for x: float in [-0.85, 0.85]:
-			for z: float in [-1.45, 1.45]:
-				_box(bucket, Vector3(x, 0.0, z), Vector3(0.28, 0.66, 0.66), tire)
-		_meshes.append(bucket.to_mesh(material))
+		_meshes.append(CarMesh.build(paint))
 
 
-## Box resting on `base` (bottom centre).
-func _box(bucket: CityBuilder.MeshBucket, base: Vector3, size: Vector3, color: Color) -> void:
-	var hx := Vector3(size.x * 0.5, 0, 0)
-	var hz := Vector3(0, 0, size.z * 0.5)
-	var up := Vector3(0, size.y, 0)
-	var c: Array[Vector3] = [base - hx - hz, base + hx - hz, base + hx + hz, base - hx + hz]
-	bucket.add_quad(c[0] + up, c[1] + up, c[2] + up, c[3] + up, color, Vector3.UP)
-	var normals: Array[Vector3] = [Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK, Vector3.LEFT]
-	for k in 4:
-		var a := c[k]
-		var b := c[(k + 1) % 4]
-		bucket.add_quad(a, b, b + up, a + up, color, normals[k])
+## Called by CarDamage when the player's car hits one of our cars. That car gets its own
+## copy of the mesh (so other cars of the same colour stay undamaged) and keeps it.
+func dent_body(body: Object, world_point: Vector3, push: Vector3, depth: float, radius: float) -> void:
+	var index := _pool.find(body as AnimatableBody3D)
+	if index < 0:
+		return
+	for car in _cars:
+		if car.body == index:
+			if not car.has("damage"):
+				var mesh_instance := (body as Node).get_child(0) as MeshInstance3D
+				car["damage"] = CarDamage.make_deformable(mesh_instance)
+			CarDamage.dent(car.damage, world_point, push, depth, radius)
+			return

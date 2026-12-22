@@ -88,6 +88,7 @@ func _run() -> void:
 	Input.action_release("move_back")
 	var reverse_distance := (reverse_start - car.global_position).dot(car.global_transform.basis.z)
 	_check(reverse_distance > 1.0, "reverses toward its tail when stopped (moved %.1f m)" % reverse_distance)
+	_check(car.get_speed_kmh() > 25.0, "reverse picks up speed quickly (%.0f km/h after 2 s)" % car.get_speed_kmh())
 
 	# 8. Handbrake (Space) stops a moving car quickly.
 	await _reset_car(car, parked)
@@ -121,6 +122,33 @@ func _run() -> void:
 	await _physics_frames(5)
 	await _tap_action("vehicle_enter_exit")
 	_check(player.current_vehicle == null, "F far from any car does nothing")
+
+	# 12. Crashing into a wall dents the bodywork.
+	await _reset_car(car, parked)
+	player.global_position = car.global_position + car.global_transform.basis.x * 2.0
+	await _physics_frames(5)
+	await _tap_action("vehicle_enter_exit")
+	var wall := StaticBody3D.new()
+	var wall_shape := CollisionShape3D.new()
+	wall_shape.shape = BoxShape3D.new()
+	(wall_shape.shape as BoxShape3D).size = Vector3(6, 3, 1)
+	wall.add_child(wall_shape)
+	level.add_child(wall)
+	wall.global_position = car.global_position + car.global_transform.basis.z * 14.0 + Vector3.UP * 1.5
+	var body_mesh := car.get_node("Visual/Body") as MeshInstance3D
+	var before := (body_mesh.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array
+	Input.action_press("move_forward")
+	await _physics_frames(90)
+	Input.action_release("move_forward")
+	await _physics_frames(10)
+	var after := (body_mesh.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array
+	var deepest := 0.0
+	for i in mini(before.size(), after.size()):
+		deepest = maxf(deepest, before[i].distance_to(after[i]))
+	_check(deepest > 0.03, "hitting a wall dents the car (%.2f m deep)" % deepest)
+	car.repair()
+	var repaired := (body_mesh.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array
+	_check(repaired.size() == before.size() and repaired[0].is_equal_approx(before[0]), "repair() restores the bodywork")
 
 	print("\n%s" % ("ALL CHECKS PASSED" if _failures == 0 else "%d CHECK(S) FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)

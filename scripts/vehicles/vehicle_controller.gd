@@ -22,7 +22,8 @@ const CAMERA_FOLLOW_SPEED := 6.0               ## higher = camera stays tighter 
 
 @export_group("Power")
 @export var max_engine_force: float = 7000.0   ## newtons sent to the drive wheels
-@export var max_reverse_force: float = 1200.0
+@export var max_reverse_force: float = 4000.0
+@export var max_reverse_speed: float = 15.0    ## metres per second (~55 km/h) going backwards
 @export var max_brake_force: float = 40.0
 @export var handbrake_force: float = 35.0
 @export var top_speed: float = 50.0            ## metres per second (~180 km/h); engine power fades out near this
@@ -39,8 +40,16 @@ var is_occupied: bool = false
 @onready var _camera: Camera3D = $CameraRig/Camera3D
 
 
+## Optional CarDamage child: dents the bodywork on impacts.
+@onready var _damage: CarDamage = get_node_or_null("CarDamage")
+
+
 func _ready() -> void:
 	add_to_group("vehicles")
+	if _damage:
+		# Ask the physics engine to report what we touch, so impacts can dent the car.
+		contact_monitor = true
+		max_contacts_reported = 6
 	# top_level detaches the rig from the car's rotation, so the camera
 	# follows smoothly instead of spinning with the car.
 	_camera_rig.top_level = true
@@ -75,7 +84,9 @@ func _physics_process(delta: float) -> void:
 		if forward_speed > 0.5:
 			brake_amount = max_brake_force  # still rolling forwards: brake first
 		else:
-			drive = throttle * max_reverse_force  # negative engine force = reverse
+			# Negative engine force = reverse, fading out near max_reverse_speed.
+			var reverse_left := clampf(1.0 - pow(-forward_speed / max_reverse_speed, 2.0), 0.0, 1.0)
+			drive = throttle * max_reverse_force * reverse_left
 
 	if handbrake:
 		drive = 0.0
@@ -88,6 +99,24 @@ func _physics_process(delta: float) -> void:
 	var speed_factor := 1.0 / (1.0 + absf(forward_speed) / steer_falloff_speed)
 	var target_steer := deg_to_rad(max_steer_degrees) * steer_input * speed_factor
 	steering = lerpf(steering, target_steer, 1.0 - exp(-steer_response * delta))
+
+
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	if _damage == null:
+		return
+	for i in state.get_contact_count():
+		# Impulse / mass = how suddenly the car's speed changed at this contact.
+		var change := state.get_contact_impulse(i).length() / mass
+		var normal := state.get_contact_local_normal(i)
+		if change < _damage.min_impact_speed or absf(normal.y) > 0.7:
+			continue  # gentle touch, or the underside landing on the road
+		# Mesh edits must happen outside the physics step, hence call_deferred.
+		_damage.impact.call_deferred(state.get_contact_local_position(i), change, state.get_contact_collider_object(i))
+
+
+func repair() -> void:
+	if _damage:
+		_damage.repair()
 
 
 func _process(delta: float) -> void:
