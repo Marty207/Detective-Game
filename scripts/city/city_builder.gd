@@ -24,8 +24,15 @@ const BRIDGE_DECK_THICKNESS := 0.8
 const RAIL_HEIGHT := 1.0
 const PILLAR_SPACING := 24.0
 const MAX_BUILDINGS := 6000
+const CLEARANCE := 5.0             ## streets may pass under elevated roads higher than this
+const LIGHT_POLE_SPACING := 60.0
+## On/off ramp shape, in metres along the highway.
+const RAMP_APPROACH := 30.0        ## from the crossing road to where the ramp runs beside the highway
+const RAMP_CLIMB := 150.0          ## rising to highway height (9 m over 150 m = 6% grade)
+const RAMP_MERGE := 40.0           ## full-height lane beside the highway, no barrier in between
+const RAMP_TAPER := 45.0           ## ramp angles into the outer highway lane
 
-const COLOR_ASPHALT := Color(0.16, 0.16, 0.18)
+const COLOR_ASPHALT := Color(0.23, 0.23, 0.25)
 const COLOR_SIDEWALK := Color(0.62, 0.6, 0.56)
 const COLOR_CONCRETE := Color(0.68, 0.66, 0.62)
 const COLOR_YELLOW := Color(0.95, 0.78, 0.2)
@@ -56,6 +63,7 @@ var _props: Array = []                     ## [Transform3D, Color] boxes: contai
 var _collision_faces := PackedVector3Array()
 var _collision_boxes: Array = []           ## [Transform3D, Vector3 size]
 var _materials: Dictionary = {}
+var _ramp_spans: Array = []                ## { side, from, to } stretches of highway already used by ramps
 
 
 ## Collects triangles (with per-vertex colour) and turns them into one ArrayMesh.
@@ -65,6 +73,12 @@ class MeshBucket:
 	var colors := PackedColorArray()
 
 	func add_triangle(a: Vector3, b: Vector3, c: Vector3, n: Vector3, color: Color) -> void:
+		# Godot treats clockwise triangles (seen from the front) as front faces, and lights
+		# back faces as if they pointed the other way. Wind every triangle to match its normal.
+		if (b - a).cross(c - a).dot(n) > 0.0:
+			var swap := b
+			b = c
+			c = swap
 		vertices.append(a)
 		vertices.append(b)
 		vertices.append(c)
@@ -109,10 +123,15 @@ func build() -> void:
 	_build_land()
 
 	for entry in layout.roads:
-		_add_road(entry.name, entry.type, entry.points)
+		_add_road(entry)
 	var arterial_count := roads.size()
+	for entry in layout.roads:
+		for spec in entry.interchanges:
+			_add_interchange(_road_named(entry.name), spec)
+	var ramp_count := roads.size() - arterial_count
 	for points in _generate_grid_streets():
-		_add_road("", "street", points)
+		_add_road({"name": "", "type": "street", "points": points})
+	_remove_unreachable_streets(arterial_count + ramp_count)
 
 	for road in roads:
 		_build_road(road)
@@ -127,7 +146,8 @@ func build() -> void:
 
 	stats["roads"] = roads.size()
 	stats["arterial_roads"] = arterial_count
-	stats["generated_streets"] = roads.size() - arterial_count
+	stats["ramps"] = ramp_count
+	stats["generated_streets"] = roads.size() - arterial_count - ramp_count
 	stats["build_ms"] = Time.get_ticks_msec() - start_ms
 	print("City '%s' built in %d ms: %s" % [layout.city_name, stats.build_ms, stats])
 
@@ -142,6 +162,8 @@ func _make_materials() -> void:
 	vertex_colored.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_materials["ground"] = vertex_colored
 	_materials["marking"] = vertex_colored
+	_materials["deck"] = vertex_colored
+	_materials["under"] = vertex_colored  # undersides and columns of elevated roads: these cast the shadows
 
 	var building := ShaderMaterial.new()
 	building.shader = load("res://assets/shaders/building.gdshader")
@@ -224,67 +246,306 @@ func _build_land() -> void:
 
 # --- Roads -------------------------------------------------------------------------
 
-func _add_road(road_name: String, type: String, raw: PackedVector3Array) -> void:
+## entry: { name, type, points, loop?, smooth?, no_extend? }. Point heights (y) make a road elevated.
+func _add_road(entry: Dictionary) -> void:
+	var raw: PackedVector3Array = entry.points
 	if raw.size() < 2:
 		return
+	var type: String = entry.type
+	var loop := bool(entry.get("loop", false))
 	var info: Dictionary = layout.road_types.get(type, {})
 	var width := float(info.get("width", 9.0))
 	var sidewalk := float(info.get("sidewalk", 0.0))
 	var half := width * 0.5
 
-	# Extend both ends by half a road width so roads meeting at a corner overlap cleanly.
 	var points := raw.duplicate()
-	var last := points.size() - 1
-	points[0] += _flat_direction(points[1], points[0]) * half
-	points[last] += _flat_direction(points[last - 1], points[last]) * half
+	for k in int(entry.get("smooth", 0)):
+		points = _chaikin(points, loop)
+	if loop:
+		points.append(points[0])
+	elif not entry.get("no_extend", false):
+		# Extend both ends by half a road width so roads meeting at a corner overlap cleanly.
+		var last := points.size() - 1
+		points[0] += _flat_direction(points[1], points[0]) * half
+		points[last] += _flat_direction(points[last - 1], points[last]) * half
 
 	points = _resample(points, CHUNK_LENGTH)
 	var dist := PackedFloat32Array([0.0])
+	var top := 0.0
 	for i in range(1, points.size()):
 		dist.append(dist[i - 1] + Vector2(points[i].x - points[i - 1].x, points[i].z - points[i - 1].z).length())
+	for p in points:
+		top = maxf(top, p.y)
 
+	var lanes := int(info.get("lanes_per_side", 1))
 	var road := {
-		"name": road_name,
+		"name": entry.name,
 		"type": type,
 		"index": roads.size(),
 		"half": half,
 		"sidewalk": sidewalk,
 		"outer": half + sidewalk,
-		"lanes": int(info.get("lanes_per_side", 1)),
-		"highway": type == "highway",
+		"lanes": lanes,
+		"loop": loop,
+		"highway": type == "highway" or type == "expressway",
+		"frontage": type == "boulevard" or type == "street",  # lined with buildings and palms
+		"elevated": top > 1.0,
 		"points": points,
-		"normals": _lateral_normals(points),
+		"normals": _lateral_normals(points, loop),
 		"dist": dist,
 	}
+	if entry.has("climb_start"):
+		road["climb_start"] = entry.climb_start  # ramps: distance where the climb begins
+	if type == "expressway":
+		# Lane centres measured from the median. Traffic on the + side drives "forward" (+distance).
+		var inner := 1.4
+		var lane_width := (half - 2.5 - inner) / lanes
+		var offsets := PackedFloat32Array()
+		for k in lanes:
+			offsets.append(inner + (k + 0.5) * lane_width)
+		road["lane_offsets"] = offsets
+		road["lane_width"] = lane_width
 	roads.append(road)
+	_insert_road_segments(road)
 
+
+func _insert_road_segments(road: Dictionary) -> void:
+	var points: PackedVector3Array = road.points
 	for i in points.size() - 1:
 		var a := Vector2(points[i].x, points[i].z)
 		var b := Vector2(points[i + 1].x, points[i + 1].z)
-		var segment := {"a": a, "b": b, "half": half, "outer": half + sidewalk, "road": road.index, "highway": road.highway}
-		_road_hash.insert(Rect2(a, Vector2.ZERO).expand(b).grow(half + sidewalk), segment)
+		var segment := {
+			"a": a, "b": b, "ya": points[i].y, "yb": points[i + 1].y,
+			"half": road.half, "outer": road.outer, "road": road.index, "highway": road.highway,
+		}
+		_road_hash.insert(Rect2(a, Vector2.ZERO).expand(b).grow(road.outer), segment)
 
+
+func _road_named(road_name: String) -> Dictionary:
+	for road in roads:
+		if road.name == road_name:
+			return road
+	return {}
+
+
+# --- Interchanges (on/off ramps) ------------------------------------------------------
+
+## Two ramps where `spec.road` meets the highway, on the side facing `spec.toward`:
+## an on-ramp heading the way traffic on that side drives, and an off-ramp coming from behind.
+func _add_interchange(highway: Dictionary, spec: Dictionary) -> void:
+	var road := _road_named(spec.road)
+	if highway.is_empty() or road.is_empty():
+		push_warning("Interchange skipped: road '%s' not found" % spec.road)
+		return
+	var near: Vector2 = spec.near
+	var hp: PackedVector3Array = highway.points
+	var rp: PackedVector3Array = road.points
+	var best := INF
+	var cross := Vector2.ZERO
+	var d_highway := 0.0
+	var d_road := 0.0
+	for i in hp.size() - 1:
+		var a0 := Vector2(hp[i].x, hp[i].z)
+		var a1 := Vector2(hp[i + 1].x, hp[i + 1].z)
+		if Geometry2D.get_closest_point_to_segment(near, a0, a1).distance_to(near) > 150.0:
+			continue
+		for j in rp.size() - 1:
+			var b0 := Vector2(rp[j].x, rp[j].z)
+			var b1 := Vector2(rp[j + 1].x, rp[j + 1].z)
+			var c := Geometry2D.get_closest_points_between_segments(a0, a1, b0, b1)
+			var score: float = c[0].distance_to(c[1]) * 10.0 + c[0].distance_to(near)
+			if score < best:
+				best = score
+				cross = c[0]
+				d_highway = highway.dist[i] + a0.distance_to(c[0])
+				d_road = road.dist[j] + b0.distance_to(c[1])
+	if best == INF:
+		push_warning("Interchange skipped: '%s' is not near the highway" % spec.road)
+		return
+
+	var normal: Vector2 = _sample(highway, d_highway).normal
+	var side := 1.0 if normal.dot(spec.toward - cross) >= 0.0 else -1.0
+	# Traffic on the + side drives toward +distance, so on-ramps on that side head that way.
+	for heading: float in [side, -side]:
+		_add_ramp(highway, road, d_highway, d_road, cross, side, heading)
+
+
+func _add_ramp(highway: Dictionary, road: Dictionary, d_highway: float, d_road: float, cross: Vector2, side: float, heading: float) -> void:
+	var ramp_half := float(layout.road_types.get("ramp", {}).get("width", 9.0)) * 0.5
+	var lateral: float = highway.half + ramp_half + 0.6
+	var at_cross := _sample(highway, d_highway)
+	var start: Variant = _point_beside(road, d_road, cross, at_cross.normal, side, lateral)
+	if start == null:
+		push_warning("Ramp at '%s' skipped: the road does not reach far enough from the highway" % road.name)
+		return
+	# Roads can meet the highway at an angle, so the start may already be some way along it.
+	# Begin running beside the highway a little past the start so the ramp never doubles back.
+	var start_along: float = ((start as Vector2) - cross).dot(at_cross.dir) * heading
+	var climb_from := maxf(RAMP_APPROACH, start_along + 20.0)
+	var taper_start := climb_from + RAMP_CLIMB + RAMP_MERGE
+	var span := taper_start + RAMP_TAPER
+
+	var from := d_highway + minf(0.0, heading * span)
+	var to := d_highway + maxf(0.0, heading * span)
+	for used in _ramp_spans:
+		if used.side == side and from < used.to and used.from < to:
+			push_warning("Ramp at '%s' skipped: it would overlap another ramp" % road.name)
+			return
+	_ramp_spans.append({"side": side, "from": from, "to": to})
+
+	var points := PackedVector3Array([_v3(start, 0.0)])
+	var along := climb_from
+	while along <= span + 0.01:
+		var s := _sample(highway, d_highway + heading * along)
+		var offset := lateral
+		if along > taper_start:
+			offset = lerpf(lateral, highway.half - ramp_half, (along - taper_start) / RAMP_TAPER)
+		var climb := smoothstep(0.0, 1.0, (along - climb_from) / RAMP_CLIMB)
+		var p: Vector3 = s.pos + Vector3(s.normal.x, 0.0, s.normal.y) * offset * side
+		p.y = s.pos.y * climb
+		points.append(p)
+		along += CHUNK_LENGTH
+	var climb_start := Vector2(points[0].x, points[0].z).distance_to(Vector2(points[1].x, points[1].z))
+	_add_road({"name": "%s ramp" % road.name, "type": "ramp", "points": points, "no_extend": true, "climb_start": climb_start})
+
+	if heading != side:
+		# Off-ramp: an overhead sign before the exit, facing oncoming traffic.
+		_add_exit_sign(highway, d_highway - side * (span + 150.0), side, "EXIT\n%s" % road.name.to_upper())
+
+
+## First point along `road` (walking away from the crossing) that is `lateral` metres
+## from the highway on the given side.
+func _point_beside(road: Dictionary, d_road: float, cross: Vector2, normal: Vector2, side: float, lateral: float) -> Variant:
+	for direction: float in [1.0, -1.0]:
+		var t := 0.0
+		while t < 200.0:
+			var s := _sample(road, d_road + direction * t)
+			var p := Vector2(s.pos.x, s.pos.z)
+			if (p - cross).dot(normal) * side >= lateral:
+				return p
+			t += 1.0
+	return null
+
+
+func _add_exit_sign(highway: Dictionary, d: float, side: float, text: String) -> void:
+	var s := _sample(highway, d)
+	var n := Vector3(s.normal.x, 0.0, s.normal.y)
+	var travel := Vector3(s.dir.x, 0.0, s.dir.y) * side
+	var deck: Vector3 = s.pos + Vector3.UP * ROAD_Y
+	var yaw := atan2(-s.normal.y, s.normal.x)
+	var bucket := _bucket("deck", deck)
+	var steel := Color(0.55, 0.57, 0.6)
+	var near_post: Vector3 = deck + n * side * 0.5
+	var far_post: Vector3 = deck + n * side * (highway.half + 0.6)
+	_add_box(bucket, near_post, Vector3(0.4, 7.0, 0.4), yaw, steel)
+	_add_box(bucket, far_post, Vector3(0.4, 7.0, 0.4), yaw, steel)
+	var beam_center: Vector3 = (near_post + far_post) * 0.5 + Vector3.UP * 6.4
+	_add_box(bucket, beam_center, Vector3(highway.half, 0.5, 0.4), yaw, steel)
+	var board_center: Vector3 = deck + n * side * (highway.half * 0.6) + Vector3.UP * 5.2
+	_add_box(bucket, board_center, Vector3(11.0, 3.0, 0.3), yaw, Color(0.05, 0.42, 0.22))
+	var label := Label3D.new()
+	label.text = text
+	label.font_size = 52
+	label.pixel_size = 0.02
+	label.outline_size = 0
+	label.modulate = Color.WHITE
+	# A Label3D reads correctly from its +Z side; point +Z back at the drivers.
+	label.transform = Transform3D(Basis.looking_at(travel), board_center + Vector3.UP * 1.5 - travel * 0.2)
+	add_child(label)
+
+
+# --- Reachability ----------------------------------------------------------------------
+
+## Groups roads that physically connect (same height, surfaces overlapping), then drops
+## generated streets that cannot be reached from the main network.
+func _remove_unreachable_streets(first_generated: int) -> void:
+	var parent: Array[int] = []
+	for i in roads.size():
+		parent.append(i)
+	for road in roads:
+		var points: PackedVector3Array = road.points
+		for i in points.size() - 1:
+			var a := Vector2(points[i].x, points[i].z)
+			var b := Vector2(points[i + 1].x, points[i + 1].z)
+			for seg in _road_hash.query(Rect2(a, Vector2.ZERO).expand(b).grow(road.half)):
+				if seg.road == road.index or _find(parent, seg.road) == _find(parent, road.index):
+					continue
+				var c := Geometry2D.get_closest_points_between_segments(a, b, seg.a, seg.b)
+				if c[0].distance_to(c[1]) >= maxf(road.half, seg.half):
+					continue
+				var t := 0.0 if a == b else clampf((c[0] - a).length() / (b - a).length(), 0.0, 1.0)
+				if absf(lerpf(points[i].y, points[i + 1].y, t) - _segment_height(seg, c[1])) > 0.5:
+					continue  # one passes over the other
+				parent[_find(parent, seg.road)] = _find(parent, road.index)
+
+	var sizes := {}
+	for i in roads.size():
+		var r := _find(parent, i)
+		sizes[r] = sizes.get(r, 0) + 1
+	var main := 0
+	for r in sizes:
+		if sizes[r] > sizes.get(main, 0):
+			main = r
+
+	var kept: Array[Dictionary] = []
+	var removed := 0
+	var components := {}
+	for road in roads:
+		var r := _find(parent, road.index)
+		if road.index >= first_generated and r != main:
+			removed += 1
+			continue
+		components[r] = true
+		kept.append(road)
+	stats["unreachable_streets_removed"] = removed
+	stats["road_networks"] = components.size()  # 1 = every road can be reached from every other
+
+	roads = kept
+	_road_hash = SpatialHash.new(40.0)
+	for i in roads.size():
+		roads[i].index = i
+		_insert_road_segments(roads[i])
+
+
+func _find(parent: Array[int], i: int) -> int:
+	while parent[i] != i:
+		parent[i] = parent[parent[i]]
+		i = parent[i]
+	return i
+
+
+# --- Road geometry ---------------------------------------------------------------------
 
 func _build_road(road: Dictionary) -> void:
 	var points: PackedVector3Array = road.points
 	var half: float = road.half
 	var outer: float = road.outer
-	var since_pillar := PILLAR_SPACING
+	var spacing := PILLAR_SPACING * (1.25 if road.highway else 1.0)
+	var since_pillar := spacing
+	var since_pole := 0.0
 	for i in points.size() - 1:
 		var mid := (points[i] + points[i + 1]) * 0.5
-		var bucket := _bucket("ground", mid)
+		var chunk_length := Vector2(points[i + 1].x - points[i].x, points[i + 1].z - points[i].z).length()
+		var elevated := mid.y > 1.0
+		var bucket := _bucket("deck" if elevated else "ground", mid)
 		_strip(bucket, road, i, -half, half, ROAD_Y, COLOR_ASPHALT, true)
 		if road.sidewalk > 0.0:
 			_strip(bucket, road, i, -outer, -half, SIDEWALK_Y, COLOR_SIDEWALK, true)
 			_strip(bucket, road, i, half, outer, SIDEWALK_Y, COLOR_SIDEWALK, true)
 
-		var over_water := not layout.is_on_land(Vector2(mid.x, mid.z))
-		if over_water or mid.y > 1.0:
+		if elevated or not layout.is_on_land(Vector2(mid.x, mid.z)):
 			_bridge_chunk(bucket, road, i)
-			since_pillar += Vector2(points[i + 1].x - points[i].x, points[i + 1].z - points[i].z).length()
-			if since_pillar >= PILLAR_SPACING:
-				_pillars(bucket, road, i)
+			since_pillar += chunk_length
+			if since_pillar >= spacing:
+				_pillars(_bucket("under", mid), road, i)
 				since_pillar = 0.0
+
+		if road.type == "expressway":
+			_median_chunk(bucket, road, i)
+			since_pole += chunk_length
+			if since_pole >= LIGHT_POLE_SPACING:
+				_light_pole(bucket, road, i)
+				since_pole = 0.0
 
 	_build_markings(road)
 	_end_barriers(road)
@@ -303,33 +564,89 @@ func _strip(bucket: MeshBucket, road: Dictionary, i: int, off_a: float, off_b: f
 
 func _bridge_chunk(bucket: MeshBucket, road: Dictionary, i: int) -> void:
 	var outer: float = road.outer
-	var l0 := _offset_point(road, i, -outer, ROAD_Y)
-	var l1 := _offset_point(road, i + 1, -outer, ROAD_Y)
-	var r0 := _offset_point(road, i, outer, ROAD_Y)
-	var r1 := _offset_point(road, i + 1, outer, ROAD_Y)
 	var n2: Vector2 = road.normals[i].normalized()
 	var right := Vector3(n2.x, 0.0, n2.y)
 	var down := Vector3.DOWN * BRIDGE_DECK_THICKNESS
 	var up := Vector3.UP * RAIL_HEIGHT
+	var l0 := _offset_point(road, i, -outer, ROAD_Y)
+	var l1 := _offset_point(road, i + 1, -outer, ROAD_Y)
+	var r0 := _offset_point(road, i, outer, ROAD_Y)
+	var r1 := _offset_point(road, i + 1, outer, ROAD_Y)
+	var mid := (l0 + r1) * 0.5
+	_bucket("under", mid).add_quad(l0 + down, r0 + down, r1 + down, l1 + down, COLOR_CONCRETE.darkened(0.35), Vector3.DOWN)
 
-	bucket.add_quad(l0 + down, r0 + down, r1 + down, l1 + down, COLOR_CONCRETE.darkened(0.35), Vector3.DOWN)
-	bucket.add_quad(l0, l1, l1 + down, l0 + down, COLOR_CONCRETE, -right)
-	bucket.add_quad(r0, r1, r1 + down, r0 + down, COLOR_CONCRETE, right)
-	# Guard rails keep cars from driving off into the water.
-	bucket.add_quad(l0, l1, l1 + up, l0 + up, COLOR_CONCRETE, right)
-	bucket.add_quad(r0, r1, r1 + up, r0 + up, COLOR_CONCRETE, -right)
-	_collision_faces.append_array(PackedVector3Array([l0, l1, l1 + up, l0, l1 + up, l0 + up]))
-	_collision_faces.append_array(PackedVector3Array([r0, r1, r1 + up, r0, r1 + up, r0 + up]))
+	for edge: Array in [[l0, l1, -1.0], [r0, r1, 1.0]]:
+		var e0: Vector3 = edge[0]
+		var e1: Vector3 = edge[1]
+		var outward: Vector3 = right * float(edge[2])
+		bucket.add_quad(e0, e1, e1 + down, e0 + down, COLOR_CONCRETE, outward)
+		# Guard rail, unless another road continues at the same height right beside this edge
+		# (junctions, and where a ramp merges into the highway).
+		var beyond: Vector3 = (e0 + e1) * 0.5 + outward * 1.0
+		if _inside_other_road(Vector2(beyond.x, beyond.z), road.index, beyond.y - ROAD_Y, 0.0, 0.3):
+			continue
+		bucket.add_quad(e0, e1, e1 + up, e0 + up, COLOR_CONCRETE, -outward)
+		_collision_faces.append_array(PackedVector3Array([e0, e1, e1 + up, e0, e1 + up, e0 + up]))
 
 
+## Columns from the ground (or sea bed) up to the deck, skipping any that would stand on a road below.
 func _pillars(bucket: MeshBucket, road: Dictionary, i: int) -> void:
 	var p: Vector3 = road.points[i]
 	var n: Vector2 = road.normals[i].normalized()
-	var offsets: Array = [0.0] if road.half < 6.0 else [-road.half * 0.6, road.half * 0.6]
-	for off in offsets:
-		var base := Vector3(p.x + n.x * off, WATER_Y - 3.0, p.z + n.y * off)
-		var height := p.y + ROAD_Y - BRIDGE_DECK_THICKNESS - base.y
-		_add_box(bucket, base, Vector3(1.4, height, 1.4), atan2(-n.y, n.x), COLOR_CONCRETE.darkened(0.15))
+	var on_land := layout.is_on_land(Vector2(p.x, p.z))
+	var ground := 0.0 if on_land else WATER_Y - 3.0
+	var deck_bottom := p.y + ROAD_Y - BRIDGE_DECK_THICKNESS
+	var half: float = road.half
+	var offsets: Array = [0.0]
+	if half > 15.0:
+		offsets = [-half * 0.55, 0.0, half * 0.55]
+	elif half >= 6.0:
+		offsets = [-half * 0.6, half * 0.6]
+	var yaw := atan2(-n.y, n.x)
+	var color := COLOR_CONCRETE.darkened(0.15)
+	var placed := 0
+	for off: float in offsets:
+		var c := Vector2(p.x, p.z) + n * off
+		if _ground_road_near(c, 1.5):
+			continue
+		var base := Vector3(c.x, ground, c.y)
+		var size := Vector3(1.8 if half > 15.0 else 1.4, deck_bottom - ground, 1.8 if half > 15.0 else 1.4)
+		_add_box(bucket, base, size, yaw, color)
+		if on_land:
+			_add_collision_box(base, size, yaw)
+		placed += 1
+	if placed > 0 and half > 15.0:
+		# Cap beam across the columns, like a real elevated expressway.
+		_add_box(bucket, Vector3(p.x, deck_bottom - 1.4, p.z), Vector3(half * 1.3, 1.4, 2.4), yaw, color)
+
+
+## Concrete barrier down the middle of the expressway.
+func _median_chunk(bucket: MeshBucket, road: Dictionary, i: int) -> void:
+	var w := 0.4
+	var up := Vector3.UP * 1.0
+	var a0 := _offset_point(road, i, -w, ROAD_Y)
+	var a1 := _offset_point(road, i + 1, -w, ROAD_Y)
+	var b0 := _offset_point(road, i, w, ROAD_Y)
+	var b1 := _offset_point(road, i + 1, w, ROAD_Y)
+	var n2: Vector2 = road.normals[i].normalized()
+	var right := Vector3(n2.x, 0.0, n2.y)
+	bucket.add_quad(a0 + up, b0 + up, b1 + up, a1 + up, COLOR_CONCRETE, Vector3.UP)
+	bucket.add_quad(a0, a1, a1 + up, a0 + up, COLOR_CONCRETE, -right)
+	bucket.add_quad(b0, b1, b1 + up, b0 + up, COLOR_CONCRETE, right)
+	_collision_faces.append_array(PackedVector3Array([a0, a1, a1 + up, a0, a1 + up, a0 + up]))
+	_collision_faces.append_array(PackedVector3Array([b0, b1, b1 + up, b0, b1 + up, b0 + up]))
+
+
+func _light_pole(bucket: MeshBucket, road: Dictionary, i: int) -> void:
+	var base := _offset_point(road, i, 0.0, ROAD_Y + 1.0)
+	var n: Vector2 = road.normals[i].normalized()
+	var yaw := atan2(-n.y, n.x)
+	var steel := Color(0.5, 0.52, 0.55)
+	_add_box(bucket, base, Vector3(0.3, 10.0, 0.3), yaw, steel)
+	_add_box(bucket, base + Vector3.UP * 10.0, Vector3(8.0, 0.25, 0.25), yaw, steel)
+	for side: float in [-1.0, 1.0]:
+		var lamp := base + Vector3(n.x, 0.0, n.y) * side * 3.8 + Vector3.UP * 9.8
+		_add_box(bucket, lamp, Vector3(0.9, 0.25, 0.5), yaw, Color(1.0, 0.93, 0.7))
 
 
 func _build_markings(road: Dictionary) -> void:
@@ -337,6 +654,14 @@ func _build_markings(road: Dictionary) -> void:
 	var lanes: int = road.lanes
 	var lines: Array = []  # [offset, width, color, dashed]
 	match road.type:
+		"expressway":
+			var inner := 1.4
+			var lane_width: float = road.lane_width
+			lines = [[-inner, 0.18, COLOR_YELLOW, false], [inner, 0.18, COLOR_YELLOW, false],
+				[-(half - 2.5), 0.2, COLOR_WHITE, false], [half - 2.5, 0.2, COLOR_WHITE, false]]
+			for k in range(1, lanes):
+				lines.append([-(inner + k * lane_width), 0.15, COLOR_WHITE, true])
+				lines.append([inner + k * lane_width, 0.15, COLOR_WHITE, true])
 		"highway":
 			lines = [[-0.25, 0.18, COLOR_YELLOW, false], [0.25, 0.18, COLOR_YELLOW, false],
 				[-(half - 0.5), 0.2, COLOR_WHITE, false], [half - 0.5, 0.2, COLOR_WHITE, false]]
@@ -350,6 +675,8 @@ func _build_markings(road: Dictionary) -> void:
 			for k in range(1, lanes):
 				lines.append([-k * lane_width, 0.15, COLOR_WHITE, true])
 				lines.append([k * lane_width, 0.15, COLOR_WHITE, true])
+		"ramp":
+			lines = [[-(half - 0.4), 0.15, COLOR_WHITE, false], [half - 0.4, 0.15, COLOR_WHITE, false]]
 		_:
 			lines = [[0.0, 0.15, COLOR_YELLOW, false]]
 
@@ -364,7 +691,7 @@ func _build_markings(road: Dictionary) -> void:
 				var s0 := _sample(road, d)
 				var s1 := _sample(road, d + 4.0)
 				var center: Vector3 = (s0.pos + s1.pos) * 0.5 + Vector3(s0.normal.x, 0.0, s0.normal.y) * offset
-				if not _inside_other_road(Vector2(center.x, center.z), road.index):
+				if not _inside_other_road(Vector2(center.x, center.z), road.index, center.y):
 					var bucket := _bucket("marking", center)
 					var n0 := Vector3(s0.normal.x, 0.0, s0.normal.y)
 					var lift := Vector3.UP * MARKING_Y
@@ -374,13 +701,15 @@ func _build_markings(road: Dictionary) -> void:
 		else:
 			for i in points.size() - 1:
 				var mid := (_offset_point(road, i, offset, 0.0) + _offset_point(road, i + 1, offset, 0.0)) * 0.5
-				if _inside_other_road(Vector2(mid.x, mid.z), road.index):
+				if _inside_other_road(Vector2(mid.x, mid.z), road.index, mid.y):
 					continue
 				_strip(_bucket("marking", mid), road, i, offset - w, offset + w, MARKING_Y, line[2], false)
 
 
 ## Concrete barriers where a road ends over water (e.g. the highway at the map edge).
 func _end_barriers(road: Dictionary) -> void:
+	if road.loop or road.type == "ramp":
+		return
 	var points: PackedVector3Array = road.points
 	for end in [0, points.size() - 1]:
 		var p: Vector3 = points[end]
@@ -395,11 +724,36 @@ func _end_barriers(road: Dictionary) -> void:
 
 
 ## True if p lies on the surface of a different road (used to skip markings in intersections).
-func _inside_other_road(p: Vector2, road_index: int) -> bool:
+## With a height y, roads passing over or under (more than `tolerance` apart) don't count.
+func _inside_other_road(p: Vector2, road_index: int, y: float = NAN, margin: float = 0.3, tolerance: float = 1.5) -> bool:
 	for seg in _road_hash.query(Rect2(p, Vector2.ZERO)):
-		if seg.road != road_index and Geometry2D.get_closest_point_to_segment(p, seg.a, seg.b).distance_to(p) < seg.half + 0.3:
+		if seg.road == road_index:
+			continue
+		var closest := Geometry2D.get_closest_point_to_segment(p, seg.a, seg.b)
+		if closest.distance_to(p) >= seg.half + margin:
+			continue
+		if not is_nan(y) and absf(_segment_height(seg, closest) - y) > tolerance:
+			continue
+		return true
+	return false
+
+
+## True if a ground-level road (not an elevated one) is within `margin` of p.
+func _ground_road_near(p: Vector2, margin: float) -> bool:
+	for seg in _road_hash.query(Rect2(p, Vector2.ZERO).grow(margin)):
+		var closest := Geometry2D.get_closest_point_to_segment(p, seg.a, seg.b)
+		if closest.distance_to(p) < seg.outer + margin and _segment_height(seg, closest) < 1.0:
 			return true
 	return false
+
+
+## Road height at a point on a hashed segment.
+func _segment_height(seg: Dictionary, p: Vector2) -> float:
+	var a: Vector2 = seg.a
+	var length := a.distance_to(seg.b)
+	if length <= 0.0:
+		return seg.ya
+	return lerpf(seg.ya, seg.yb, clampf(a.distance_to(p) / length, 0.0, 1.0))
 
 
 # --- Street grid -------------------------------------------------------------------
@@ -464,7 +818,7 @@ func _extend_to_road(end: Vector3, previous: Vector3, reach: float) -> Vector3:
 	var best_distance := INF
 	for seg in _road_hash.query(Rect2(from, Vector2.ZERO).expand(to)):
 		var hit: Variant = Geometry2D.segment_intersects_segment(from, to, seg.a, seg.b)
-		if hit != null and from.distance_to(hit) < best_distance:
+		if hit != null and from.distance_to(hit) < best_distance and _segment_height(seg, hit) < 1.0:
 			best_distance = from.distance_to(hit)
 			best = hit
 	if best_distance == INF or not layout.is_on_land((from + best) * 0.5):
@@ -481,15 +835,23 @@ func _grid_segment_ok(a: Vector2, b: Vector2, polygon: PackedVector2Array, stree
 	var direction := (b - a).normalized()
 	var mid := (a + b) * 0.5
 	for seg in _road_hash.query(Rect2(a, Vector2.ZERO).expand(b).grow(40.0)):
-		if seg.highway:
-			# Keep local streets well away from the highway.
-			for p in samples:
-				if Geometry2D.get_closest_point_to_segment(p, seg.a, seg.b).distance_to(p) < seg.outer + street_outer + 12.0:
+		var along := absf((seg.b - seg.a).normalized().dot(direction))
+		for p in samples:
+			var closest := Geometry2D.get_closest_point_to_segment(p, seg.a, seg.b)
+			var distance := closest.distance_to(p)
+			var height := _segment_height(seg, closest)
+			if height > CLEARANCE:
+				# Streets may cross under an elevated road, but not run along underneath it.
+				if along > 0.7 and distance < seg.outer + street_outer + 4.0:
 					return false
-		else:
-			# Skip streets that would run right alongside an existing road.
-			var along := absf((seg.b - seg.a).normalized().dot(direction))
-			if along > 0.8 and Geometry2D.get_closest_point_to_segment(mid, seg.a, seg.b).distance_to(mid) < seg.outer + street_outer + 8.0:
+			elif height > 1.0 or seg.highway:
+				# Keep clear of ramps (too low to pass under) and ground-level highways.
+				if distance < seg.outer + street_outer + 12.0:
+					return false
+		if not seg.highway and along > 0.8:
+			# Skip streets that would run right alongside an existing ground road.
+			var closest_mid := Geometry2D.get_closest_point_to_segment(mid, seg.a, seg.b)
+			if _segment_height(seg, closest_mid) < 1.0 and closest_mid.distance_to(mid) < seg.outer + street_outer + 8.0:
 				return false
 	return true
 
@@ -501,7 +863,7 @@ func _grid_segment_ok(a: Vector2, b: Vector2, polygon: PackedVector2Array, stree
 func _place_buildings() -> void:
 	var count := 0
 	for road in roads:
-		if road.highway:
+		if not road.frontage:
 			continue
 		var total: float = road.dist[road.dist.size() - 1]
 		for side: float in [-1.0, 1.0]:
@@ -592,7 +954,7 @@ func _register_footprint(center: Vector2, direction: Vector2, w: float, depth: f
 func _place_palms() -> void:
 	var count := 0
 	for road in roads:
-		if road.highway or road.sidewalk <= 0.0:
+		if not road.frontage or road.sidewalk <= 0.0:
 			continue
 		var total: float = road.dist[road.dist.size() - 1]
 		var spacing := 16.0 if road.type == "boulevard" else 22.0
@@ -807,7 +1169,9 @@ func _commit() -> void:
 			var mesh_instance := MeshInstance3D.new()
 			mesh_instance.name = "%s_%d_%d" % [category, tile.x, tile.y]
 			mesh_instance.mesh = bucket.to_mesh(_materials[category])
-			mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			# Only the undersides cast shadows: a road surface shadowing itself turns black.
+			if category != "under":
+				mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if category == "marking":
 				mesh_instance.visibility_range_end = 350.0
 			roads_node.add_child(mesh_instance)
@@ -953,6 +1317,8 @@ func _offset_point(road: Dictionary, i: int, offset: float, y: float) -> Vector3
 func _sample(road: Dictionary, d: float) -> Dictionary:
 	var dist: PackedFloat32Array = road.dist
 	var points: PackedVector3Array = road.points
+	if road.get("loop", false):
+		d = fposmod(d, dist[dist.size() - 1])
 	var i := clampi(dist.bsearch(d) - 1, 0, points.size() - 2)
 	var length := dist[i + 1] - dist[i]
 	var t := 0.0 if length <= 0.0 else clampf((d - dist[i]) / length, 0.0, 1.0)
@@ -976,17 +1342,20 @@ func _resample(points: PackedVector3Array, max_length: float) -> PackedVector3Ar
 
 ## Sideways vector at each point. At bends it is lengthened ("mitred") so the
 ## road keeps its full width around corners.
-func _lateral_normals(points: PackedVector3Array) -> PackedVector2Array:
+func _lateral_normals(points: PackedVector3Array, loop: bool = false) -> PackedVector2Array:
 	var count := points.size()
 	var normals := PackedVector2Array()
 	normals.resize(count)
 	for i in count:
 		var d_in := Vector2.ZERO
 		var d_out := Vector2.ZERO
-		if i > 0:
-			d_in = Vector2(points[i].x - points[i - 1].x, points[i].z - points[i - 1].z).normalized()
-		if i < count - 1:
-			d_out = Vector2(points[i + 1].x - points[i].x, points[i + 1].z - points[i].z).normalized()
+		# A loop's first and last points are the same spot, so they borrow each other's neighbour.
+		var prev := i - 1 if i > 0 else (count - 2 if loop else -1)
+		var next := i + 1 if i < count - 1 else (1 if loop else -1)
+		if prev >= 0:
+			d_in = Vector2(points[i].x - points[prev].x, points[i].z - points[prev].z).normalized()
+		if next >= 0:
+			d_out = Vector2(points[next].x - points[i].x, points[next].z - points[i].z).normalized()
 		if d_in == Vector2.ZERO:
 			d_in = d_out
 		if d_out == Vector2.ZERO:
@@ -997,6 +1366,31 @@ func _lateral_normals(points: PackedVector3Array) -> PackedVector2Array:
 		n = n_in if n.length_squared() < 0.000001 else n.normalized()
 		normals[i] = n / maxf(n.dot(n_in), 0.5)
 	return normals
+
+
+## Chaikin corner cutting: each pass replaces every corner with two points, rounding it.
+func _chaikin(points: PackedVector3Array, loop: bool) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var n := points.size()
+	if not loop:
+		out.append(points[0])
+	for i in (n if loop else n - 1):
+		var a := points[i]
+		var b := points[(i + 1) % n]
+		out.append(a.lerp(b, 0.25))
+		out.append(a.lerp(b, 0.75))
+	if not loop:
+		out.append(points[n - 1])
+	return out
+
+
+## Bounds of the land plus every road (the highway loop runs out over the water).
+func world_bounds() -> Rect2:
+	var bounds := layout.land_bounds()
+	for road in roads:
+		for p in road.points:
+			bounds = bounds.expand(Vector2(p.x, p.z))
+	return bounds
 
 
 func _flat_direction(from: Vector3, to: Vector3) -> Vector3:

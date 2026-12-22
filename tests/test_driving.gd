@@ -81,7 +81,7 @@ func _run() -> void:
 	_check(car.get_speed_kmh() < speed_before_brake * 0.5, "S brakes the car (%.0f -> %.0f km/h)" % [speed_before_brake, car.get_speed_kmh()])
 
 	# 7. Once stopped, S reverses: the car moves toward its tail (-Z).
-	await _physics_frames(120)
+	await _reset_car(car, parked)
 	var reverse_start := car.global_position
 	Input.action_press("move_back")
 	await _physics_frames(120)

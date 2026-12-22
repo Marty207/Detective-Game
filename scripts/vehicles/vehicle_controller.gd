@@ -21,11 +21,11 @@ const CAMERA_OFFSET := Vector3(0.0, 2.6, -7.0)  ## metres behind (-Z is behind t
 const CAMERA_FOLLOW_SPEED := 6.0               ## higher = camera stays tighter to the car
 
 @export_group("Power")
-@export var max_engine_force: float = 6000.0   ## newtons sent to the drive wheels
+@export var max_engine_force: float = 7000.0   ## newtons sent to the drive wheels
 @export var max_reverse_force: float = 1200.0
 @export var max_brake_force: float = 40.0
 @export var handbrake_force: float = 35.0
-@export var top_speed: float = 38.0            ## metres per second (~135 km/h); engine power fades out near this
+@export var top_speed: float = 50.0            ## metres per second (~180 km/h); engine power fades out near this
 
 @export_group("Steering")
 @export var max_steer_degrees: float = 30.0

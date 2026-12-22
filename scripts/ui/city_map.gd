@@ -10,6 +10,8 @@ const LAND_COLORS := {
 	"sand": Color(0.62, 0.55, 0.4),
 }
 const ROAD_COLORS := {
+	"expressway": Color(0.98, 0.72, 0.25),
+	"ramp": Color(0.9, 0.68, 0.3),
 	"highway": Color(0.95, 0.75, 0.3),
 	"boulevard": Color(0.85, 0.85, 0.82),
 	"street": Color(0.55, 0.55, 0.52),
@@ -46,14 +48,14 @@ func _draw() -> void:
 	if _city == null or _city.layout == null:
 		return
 	var layout := _city.layout
-	_fit(layout.land_bounds())
+	_fit(_city.world_bounds())
 
 	draw_rect(Rect2(Vector2.ZERO, size), WATER_COLOR)
 	for land in layout.land:
 		draw_colored_polygon(_to_screen_polygon(land.polygon), LAND_COLORS.get(land.type, LAND_COLORS.grass))
 
 	# Thin roads first so main roads draw on top.
-	for type in ["street", "boulevard", "highway"]:
+	for type in ["street", "boulevard", "highway", "ramp", "expressway"]:
 		for road in _city.roads:
 			if road.type != type:
 				continue

@@ -97,9 +97,20 @@ docs/          Development checklist and notes
   roads (I-95, A1A, causeways…) and landmarks in map pixels. `city_builder.gd` turns that into roads,
   sidewalks, bridges, buildings and palms when the scene starts (~1.3 s). Change the JSON, not the code,
   to reshape the city.
+- **I-95 expressway loop.** A 5.5 km, 10-lane elevated ring around the city (concrete columns, centre
+  barrier, light poles), built for high-speed driving and weaving through traffic. Twelve on/off ramps at
+  six interchanges connect it to the boulevards, with green exit signs. Streets pass underneath it.
+- **Everything connects.** After generating streets the builder groups roads that physically join
+  (same height, overlapping surfaces) and removes any street that can't be reached, so every district
+  is drivable from every other. `tests/test_city.gd` checks this.
+- **Highway traffic** (`scripts/traffic/highway_traffic.gd`). ~650 cars are simulated as plain numbers
+  (lane, distance, speed); only the ~70 nearest the player get a real body you can see and hit. Cars keep
+  a safe gap, brake for the player, and change lanes to pass slower traffic.
 - **City performance (8 GB MacBook Air).** Geometry is merged per 400 m tile, buildings and palms are
   `MultiMesh` (thousands of copies in one draw call), and palms fade out past 450 m. Result: ~60 draw
-  calls and ~105 MB at 60 FPS.
+  calls and ~118 MB at 60 FPS, including highway traffic.
+- **Triangle winding.** Godot lights only the front of a triangle correctly; `MeshBucket.add_triangle`
+  winds every triangle to match its normal, otherwise some roads render black.
 - **Colours are sRGB.** Vertex and instance colours are marked as sRGB (`vertex_color_is_srgb`, and a
   `pow(…, 2.2)` in the building shader); otherwise Godot treats them as linear light and they look
   washed out.

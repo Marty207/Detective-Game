@@ -6,7 +6,8 @@
   "map_size_px": [1024, 682],
 
   "road_types": {
-    "highway":   { "width": 26.0, "sidewalk": 0.0, "lanes_per_side": 3, "speed_limit_kmh": 110 },
+    "expressway": { "width": 46.0, "sidewalk": 0.0, "lanes_per_side": 5, "speed_limit_kmh": 120 },
+    "ramp":      { "width": 9.0,  "sidewalk": 0.0, "lanes_per_side": 1, "speed_limit_kmh": 70 },
     "boulevard": { "width": 15.0, "sidewalk": 3.0, "lanes_per_side": 2, "speed_limit_kmh": 60 },
     "street":    { "width": 9.0,  "sidewalk": 2.5, "lanes_per_side": 1, "speed_limit_kmh": 40 }
   },
@@ -83,20 +84,31 @@
   ],
 
   "roads": [
-    { "name": "I-95", "type": "highway", "points": [
-      [336,-30],[330,0],[318,40],[300,100],[280,160],[258,220],[235,280],[205,350],[170,420],[130,490],
-      [95,560],[70,620],[50,700] ] },
+    { "name": "I-95", "type": "expressway", "loop": true, "smooth": 4, "elevation": 9.0,
+      "points": [
+        [318,40],[300,100],[280,160],[258,220],[235,280],[205,350],[170,420],[130,490],[100,560],
+        [110,612],[170,636],[300,642],[430,650],[540,676],[640,684],[700,676],[712,630],
+        [708,560],[700,490],[692,420],[686,340],[684,260],[686,180],[690,100],[684,44],[640,26],
+        [540,24],[440,26],[372,22],[336,28] ],
+      "interchanges": [
+        { "road": "North Loop Boulevard",  "near": [260,214], "toward": [300,185] },
+        { "road": "Central Boulevard",     "near": [226,300], "toward": [180,300] },
+        { "road": "Residential Boulevard", "near": [165,432], "toward": [240,436] },
+        { "road": "Central Boulevard",     "near": [688,363], "toward": [640,348] },
+        { "road": "Marina Drive",          "near": [705,543], "toward": [740,528] },
+        { "road": "Downtown Avenue",       "near": [505,25],  "toward": [505,50] }
+      ] },
     { "name": "North Loop Boulevard", "type": "boulevard", "points": [
       [258,212],[300,176],[360,160],[440,172],[520,178],[600,198],[652,214] ] },
     { "name": "Bay Causeway", "type": "boulevard", "points": [
       [652,214],[700,204],[760,186],[812,162],[846,150] ] },
     { "name": "Central Boulevard", "type": "boulevard", "points": [
-      [230,300],[300,326],[380,330],[470,322],[560,328],[620,340],[700,368],[780,388],[836,392] ] },
+      [150,300],[230,300],[300,326],[380,330],[470,322],[560,328],[620,340],[700,368],[780,388],[836,392] ] },
     { "name": "A1A Ocean Drive", "type": "boulevard", "points": [
       [850,128],[846,200],[840,300],[836,392],[830,440],[812,490],[776,548],[720,592],[640,602],[560,598],
       [520,590] ] },
     { "name": "Downtown Avenue", "type": "boulevard", "points": [
-      [505,70],[502,120],[500,178],[496,250],[494,322],[492,400],[490,494],[500,540],[520,590] ] },
+      [505,22],[505,70],[502,120],[500,178],[496,250],[494,322],[492,400],[490,494],[500,540],[520,590] ] },
     { "name": "Port Road", "type": "boulevard", "points": [
       [400,112],[505,110],[640,104] ] },
     { "name": "Residential Boulevard", "type": "boulevard", "points": [

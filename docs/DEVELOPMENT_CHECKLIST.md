@@ -26,6 +26,9 @@
 - [x] Miami-inspired city (Bay Harbor, 8 districts, generated from `data/city/bay_harbor.json`)
 - [x] Roads, sidewalks, bridges and causeways
 - [x] Highway (I-95) and A1A beach road
+- [x] I-95 rebuilt as a 10-lane elevated expressway loop with 12 on/off ramps
+- [x] Road network fully connected (checked automatically)
+- [x] Highway traffic with lane changes (city street traffic still to do)
 - [x] City map (M)
 - [x] Automated test: `tests/test_city.gd`
 - [ ] Traffic lights at intersections

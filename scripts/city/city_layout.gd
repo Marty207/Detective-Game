@@ -100,12 +100,27 @@ func _parse(data: Dictionary) -> void:
 		})
 
 	for entry in data.get("roads", []):
+		var elevation := float(entry.get("elevation", 0.0))
 		var points := PackedVector3Array()
 		for p in entry["points"]:
 			var world := px_to_world(_vec2(p))
-			var height := float(p[2]) if p.size() > 2 else 0.0
+			var height := float(p[2]) if p.size() > 2 else elevation
 			points.append(Vector3(world.x, height, world.y))
-		roads.append({"name": entry.get("name", ""), "type": entry.get("type", "street"), "points": points})
+		var interchanges: Array[Dictionary] = []
+		for spec in entry.get("interchanges", []):
+			interchanges.append({
+				"road": spec.get("road", ""),
+				"near": px_to_world(_vec2(spec["near"])),
+				"toward": px_to_world(_vec2(spec["toward"])),
+			})
+		roads.append({
+			"name": entry.get("name", ""),
+			"type": entry.get("type", "street"),
+			"points": points,
+			"loop": bool(entry.get("loop", false)),      # closed ring, e.g. a beltway
+			"smooth": int(entry.get("smooth", 0)),       # corner-rounding passes
+			"interchanges": interchanges,                # where on/off ramps connect to other roads
+		})
 
 	for entry in data.get("landmarks", []):
 		var landmark: Dictionary = entry.duplicate()
